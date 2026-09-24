@@ -1,0 +1,252 @@
+[
+  {
+    "word": "The",
+    "start": 0.299,
+    "end": 0.359
+  },
+  {
+    "word": "black",
+    "start": 0.419,
+    "end": 0.639
+  },
+  {
+    "word": "bear's",
+    "start": 0.659,
+    "end": 0.899
+  },
+  {
+    "word": "name",
+    "start": 0.939,
+    "end": 1.1
+  },
+  {
+    "word": "was",
+    "start": 1.159,
+    "end": 1.299
+  },
+  {
+    "word": "Jeb",
+    "start": 1.399,
+    "end": 1.799
+  },
+  {
+    "word": "and",
+    "start": 1.879,
+    "end": 1.959
+  },
+  {
+    "word": "he",
+    "start": 2.0,
+    "end": 2.099
+  },
+  {
+    "word": "wore",
+    "start": 2.119,
+    "end": 2.24
+  },
+  {
+    "word": "a",
+    "start": 2.279,
+    "end": 2.359
+  },
+  {
+    "word": "fine",
+    "start": 2.419,
+    "end": 2.659
+  },
+  {
+    "word": "ole'",
+    "start": 2.7,
+    "end": 2.799
+  },
+  {
+    "word": "hat.",
+    "start": 2.96,
+    "end": 3.319
+  },
+  {
+    "word": "Jeb",
+    "start": 3.859,
+    "end": 4.099
+  },
+  {
+    "word": "was",
+    "start": 4.139,
+    "end": 4.259
+  },
+  {
+    "word": "strumming",
+    "start": 4.299,
+    "end": 4.579
+  },
+  {
+    "word": "a",
+    "start": 4.619,
+    "end": 4.659
+  },
+  {
+    "word": "tune",
+    "start": 4.739,
+    "end": 4.94
+  },
+  {
+    "word": "on",
+    "start": 4.98,
+    "end": 5.039
+  },
+  {
+    "word": "a",
+    "start": 5.079,
+    "end": 5.119
+  },
+  {
+    "word": "banjo.",
+    "start": 5.179,
+    "end": 5.719
+  },
+  {
+    "word": "\"A",
+    "start": 6.319,
+    "end": 6.42
+  },
+  {
+    "word": "BANJO?\"",
+    "start": 6.519,
+    "end": 7.099
+  },
+  {
+    "word": "Billy",
+    "start": 7.46,
+    "end": 7.619
+  },
+  {
+    "word": "Bob",
+    "start": 7.679,
+    "end": 7.899
+  },
+  {
+    "word": "asked,",
+    "start": 7.98,
+    "end": 8.24
+  },
+  {
+    "word": "\"What's",
+    "start": 8.659,
+    "end": 8.979
+  },
+  {
+    "word": "THAT?\"",
+    "start": 9.019,
+    "end": 9.42
+  },
+  {
+    "word": "\"Well,",
+    "start": 10.059,
+    "end": 10.279
+  },
+  {
+    "word": "a",
+    "start": 10.619,
+    "end": 10.719
+  },
+  {
+    "word": "banjo",
+    "start": 10.84,
+    "end": 11.3
+  },
+  {
+    "word": "is",
+    "start": 11.359,
+    "end": 11.439
+  },
+  {
+    "word": "a",
+    "start": 11.5,
+    "end": 11.539
+  },
+  {
+    "word": "round",
+    "start": 11.679,
+    "end": 11.96
+  },
+  {
+    "word": "instrument,\"",
+    "start": 12.019,
+    "end": 12.5
+  },
+  {
+    "word": "Jeb",
+    "start": 12.759,
+    "end": 12.979
+  },
+  {
+    "word": "said,",
+    "start": 13.039,
+    "end": 13.259
+  },
+  {
+    "word": "\"with",
+    "start": 13.679,
+    "end": 13.859
+  },
+  {
+    "word": "five",
+    "start": 13.92,
+    "end": 14.159
+  },
+  {
+    "word": "sturdy",
+    "start": 14.219,
+    "end": 14.519
+  },
+  {
+    "word": "strings.",
+    "start": 14.559,
+    "end": 15.0
+  },
+  {
+    "word": "You",
+    "start": 15.279,
+    "end": 15.339
+  },
+  {
+    "word": "can",
+    "start": 15.38,
+    "end": 15.479
+  },
+  {
+    "word": "pluck",
+    "start": 15.619,
+    "end": 15.839
+  },
+  {
+    "word": "and",
+    "start": 15.899,
+    "end": 15.979
+  },
+  {
+    "word": "strum",
+    "start": 16.059,
+    "end": 16.299
+  },
+  {
+    "word": "it",
+    "start": 16.34,
+    "end": 16.42
+  },
+  {
+    "word": "while",
+    "start": 16.459,
+    "end": 16.6
+  },
+  {
+    "word": "you",
+    "start": 16.639,
+    "end": 16.76
+  },
+  {
+    "word": "sing.\"",
+    "start": 16.819,
+    "end": 17.119
+  }
+]

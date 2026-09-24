@@ -1,0 +1,136 @@
+{
+  "characters": ["Goldilocks", "Papa Bear", "Mama Bear", "Baby Bear"],
+  "vocabulary": ["porridge", "cottage", "cozy"],
+  "pages": [
+    {
+      "page_id": "1",
+      "narration": "Goldilocks and the Three Bears: A Tale of a Curious Girl and a Cozy Cottage in the Woods.",
+      "imageName": "story2_page1"
+    },
+    {
+      "page_id": "2",
+      "narration": "One sunny morning, a little girl named Goldilocks went for a walk in the woods. She wandered so far that she got a little lost. Then she spotted a cozy cottage tucked between the trees.",
+      "imageName": "story2_page2",
+      "interaction": {
+        "prompt": "What did Goldilocks find in the woods?",
+        "expectedAnswer": "a cottage",
+        "answerAliases": ["a house", "the cottage", "cottage", "a little house"],
+        "choices": ["a cottage", "a river"],
+        "hint": "It was cozy and had a door.",
+        "answerReveal": "She found a cozy little cottage.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "3",
+      "narration": "The door was open, so Goldilocks peeked inside. Nobody answered when she knocked, so in she went. On the table sat three bowls of porridge, one big, one medium, and one very small.",
+      "imageName": "story2_page3"
+    },
+    {
+      "page_id": "4",
+      "narration": "Goldilocks tasted the big bowl, but it was much too hot. She tasted the medium bowl, but it was much too cold. Then she tasted the smallest bowl, and it was just right, so she ate it all up.",
+      "imageName": "story2_page4",
+      "interaction": {
+        "prompt": "Which bowl of porridge was just right?",
+        "expectedAnswer": "the small bowl",
+        "answerAliases": ["the little bowl", "small one", "the smallest bowl", "little one"],
+        "choices": ["the big bowl", "the small bowl"],
+        "hint": "It was the smallest of the three.",
+        "answerReveal": "The smallest bowl of porridge was just right.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "5",
+      "narration": "Next, Goldilocks saw three chairs by the fireplace. She sat in the big chair, but it was much too hard. She sat in the medium chair, but it was much too soft.",
+      "imageName": "story2_page5"
+    },
+    {
+      "page_id": "6",
+      "narration": "Then she sat in the smallest chair, and it was just right! But the little chair could not hold her, and with a crack, it tumbled apart.",
+      "imageName": "story2_page6",
+      "interaction": {
+        "prompt": "What happened to the smallest chair?",
+        "expectedAnswer": "it broke",
+        "answerAliases": ["it broke apart", "it fell apart", "broke", "it cracked"],
+        "choices": ["it broke", "it turned blue"],
+        "hint": "It made a cracking sound.",
+        "answerReveal": "The smallest chair broke apart.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "7",
+      "narration": "Feeling sleepy, Goldilocks climbed the stairs and found three beds. She lay on the big bed, but it was much too hard. She lay on the medium bed, but it was much too soft.",
+      "imageName": "story2_page7"
+    },
+    {
+      "page_id": "8",
+      "narration": "Then she lay on the smallest bed, and it was just right. Goldilocks was so comfortable and cozy that she fell fast asleep.",
+      "imageName": "story2_page8",
+      "interaction": {
+        "prompt": "Which bed did Goldilocks like best?",
+        "expectedAnswer": "the small bed",
+        "answerAliases": ["the little bed", "small one", "the smallest bed", "little one"],
+        "choices": ["the big bed", "the small bed"],
+        "hint": "It was the smallest of the three.",
+        "answerReveal": "The smallest bed was just right, so she slept there.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "9",
+      "narration": "While Goldilocks slept, the three bears who lived in the cottage came home from their morning walk, hungry and ready for their porridge.",
+      "imageName": "story2_page9",
+      "interaction": {
+        "prompt": "Who came home to the cottage?",
+        "expectedAnswer": "the three bears",
+        "answerAliases": ["the bears", "three bears", "the bear family"],
+        "choices": ["the three bears", "the mail carrier"],
+        "hint": "There was a big one, a medium one, and a small one.",
+        "answerReveal": "The three bears came home.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "10",
+      "narration": "The bears saw their porridge was tasted, their chairs were sat in, and the smallest chair was broken. Then they climbed the stairs and found their beds all rumpled too.",
+      "imageName": "story2_page10"
+    },
+    {
+      "page_id": "11",
+      "narration": "The smallest bear looked at the smallest bed and found Goldilocks fast asleep! She woke with a start, saw the three bears looking at her, and dashed out the door and all the way home.",
+      "imageName": "story2_page11",
+      "interaction": {
+        "prompt": "What did Goldilocks do when she woke up?",
+        "expectedAnswer": "she ran away",
+        "answerAliases": ["ran home", "she ran home", "ran away", "dashed away", "she ran"],
+        "choices": ["she ran away", "she made breakfast"],
+        "hint": "She was surprised and hurried out the door.",
+        "answerReveal": "She jumped up and ran all the way home.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "12",
+      "narration": "From then on, Goldilocks always remembered to knock first and wait to be invited in. And the three bears fixed their little chair and kept right on living happily in their cozy cottage.",
+      "imageName": "story2_page12",
+      "interaction": {
+        "prompt": "What was your favorite part of the story?",
+        "expectedAnswer": null,
+        "answerAliases": [],
+        "choices": [],
+        "hint": null,
+        "answerReveal": null,
+        "allowFreeResponse": true,
+        "autoListen": true
+      }
+    }
+  ]
+}

@@ -1,0 +1,277 @@
+[
+  {
+    "word": "A",
+    "start": 0.079,
+    "end": 0.119
+  },
+  {
+    "word": "MOUNTAIN",
+    "start": 0.179,
+    "end": 0.5
+  },
+  {
+    "word": "DULCIMER",
+    "start": 0.579,
+    "end": 1.039
+  },
+  {
+    "word": "is",
+    "start": 1.079,
+    "end": 1.179
+  },
+  {
+    "word": "like",
+    "start": 1.22,
+    "end": 1.319
+  },
+  {
+    "word": "a",
+    "start": 1.379,
+    "end": 1.399
+  },
+  {
+    "word": "banjo",
+    "start": 1.519,
+    "end": 2.079
+  },
+  {
+    "word": "but",
+    "start": 2.2,
+    "end": 2.299
+  },
+  {
+    "word": "it's",
+    "start": 2.339,
+    "end": 2.579
+  },
+  {
+    "word": "not",
+    "start": 2.58,
+    "end": 2.839
+  },
+  {
+    "word": "as",
+    "start": 2.899,
+    "end": 3.019
+  },
+  {
+    "word": "round.",
+    "start": 3.139,
+    "end": 3.539
+  },
+  {
+    "word": "It",
+    "start": 4.0,
+    "end": 4.059
+  },
+  {
+    "word": "looks",
+    "start": 4.099,
+    "end": 4.259
+  },
+  {
+    "word": "like",
+    "start": 4.299,
+    "end": 4.4
+  },
+  {
+    "word": "a",
+    "start": 4.44,
+    "end": 4.519
+  },
+  {
+    "word": "teardrop",
+    "start": 4.579,
+    "end": 5.139
+  },
+  {
+    "word": "and",
+    "start": 5.179,
+    "end": 5.319
+  },
+  {
+    "word": "makes",
+    "start": 5.339,
+    "end": 5.519
+  },
+  {
+    "word": "a",
+    "start": 5.619,
+    "end": 5.639
+  },
+  {
+    "word": "bright",
+    "start": 5.659,
+    "end": 5.96
+  },
+  {
+    "word": "mountain",
+    "start": 6.039,
+    "end": 6.479
+  },
+  {
+    "word": "sound.",
+    "start": 6.559,
+    "end": 6.98
+  },
+  {
+    "word": "By",
+    "start": 7.44,
+    "end": 7.519
+  },
+  {
+    "word": "now,",
+    "start": 7.679,
+    "end": 7.859
+  },
+  {
+    "word": "Billy",
+    "start": 8.039,
+    "end": 8.26
+  },
+  {
+    "word": "Bob",
+    "start": 8.34,
+    "end": 8.559
+  },
+  {
+    "word": "was",
+    "start": 8.619,
+    "end": 8.84
+  },
+  {
+    "word": "awfully",
+    "start": 8.96,
+    "end": 9.34
+  },
+  {
+    "word": "tired",
+    "start": 9.38,
+    "end": 9.8
+  },
+  {
+    "word": "and",
+    "start": 9.84,
+    "end": 10.02
+  },
+  {
+    "word": "knew",
+    "start": 10.039,
+    "end": 10.22
+  },
+  {
+    "word": "he",
+    "start": 10.239,
+    "end": 10.359
+  },
+  {
+    "word": "had",
+    "start": 10.42,
+    "end": 10.539
+  },
+  {
+    "word": "to",
+    "start": 10.559,
+    "end": 10.659
+  },
+  {
+    "word": "rest",
+    "start": 10.679,
+    "end": 10.88
+  },
+  {
+    "word": "his",
+    "start": 10.92,
+    "end": 11.06
+  },
+  {
+    "word": "head.",
+    "start": 11.079,
+    "end": 11.399
+  },
+  {
+    "word": "So",
+    "start": 11.84,
+    "end": 11.979
+  },
+  {
+    "word": "he",
+    "start": 12.019,
+    "end": 12.159
+  },
+  {
+    "word": "hollered",
+    "start": 12.199,
+    "end": 12.539
+  },
+  {
+    "word": "to",
+    "start": 12.559,
+    "end": 12.64
+  },
+  {
+    "word": "his",
+    "start": 12.659,
+    "end": 12.779
+  },
+  {
+    "word": "friends,",
+    "start": 12.819,
+    "end": 13.14
+  },
+  {
+    "word": "\"Let's",
+    "start": 13.519,
+    "end": 13.739
+  },
+  {
+    "word": "make",
+    "start": 13.779,
+    "end": 13.96
+  },
+  {
+    "word": "some",
+    "start": 13.979,
+    "end": 14.119
+  },
+  {
+    "word": "mountain",
+    "start": 14.159,
+    "end": 14.46
+  },
+  {
+    "word": "music",
+    "start": 14.5,
+    "end": 14.84
+  },
+  {
+    "word": "and",
+    "start": 14.859,
+    "end": 14.98
+  },
+  {
+    "word": "have",
+    "start": 15.0,
+    "end": 15.119
+  },
+  {
+    "word": "a",
+    "start": 15.179,
+    "end": 15.199
+  },
+  {
+    "word": "hoedown",
+    "start": 15.239,
+    "end": 15.6
+  },
+  {
+    "word": "before",
+    "start": 15.639,
+    "end": 15.9
+  },
+  {
+    "word": "bed!\"",
+    "start": 16.0,
+    "end": 16.279
+  }
+]

@@ -1,0 +1,134 @@
+{
+  "pages": [
+    {
+      "page_id": "1",
+      "narration": "Little Red Riding Hood: A Tale of a Kind Girl, a Basket of Treats, and a Walk Through the Woods.",
+      "imageName": "story3_page1"
+    },
+    {
+      "page_id": "2",
+      "narration": "Once there was a cheerful girl who always wore a soft red cloak with a hood, so everyone called her Little Red Riding Hood. One morning, her mother packed a basket of muffins and berries to take to Grandmother, who lived on the other side of the forest.",
+      "imageName": "story3_page2",
+      "interaction": {
+        "prompt": "What did Little Red Riding Hood carry in her basket?",
+        "expectedAnswer": "muffins and berries",
+        "answerAliases": ["muffins", "berries", "treats", "food"],
+        "choices": ["muffins and berries", "shoes and hats"],
+        "hint": "They were yummy things to eat.",
+        "answerReveal": "She carried muffins and berries for Grandmother.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "3",
+      "narration": "Mother said, \"Stay on the path, and don't stop to chat with strangers.\" Little Red Riding Hood promised, kissed her mother goodbye, and skipped happily into the forest.",
+      "imageName": "story3_page3"
+    },
+    {
+      "page_id": "4",
+      "narration": "Along the path, she met a wolf. He was curious about the basket and asked where she was headed. \"To my grandmother's cottage, past the old oak tree,\" she said, remembering to stay polite but keep walking.",
+      "imageName": "story3_page4",
+      "interaction": {
+        "prompt": "Who did Little Red Riding Hood meet on the path?",
+        "expectedAnswer": "a wolf",
+        "answerAliases": ["the wolf", "wolf"],
+        "choices": ["a wolf", "a duck"],
+        "hint": "He had a bushy tail and pointy ears.",
+        "answerReveal": "She met a wolf on the path.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "5",
+      "narration": "The wolf hurried ahead on a shortcut and reached Grandmother's cottage first. He knocked gently and let himself in, deciding to play a silly trick by hiding under Grandmother's quilt and wearing her spare nightcap.",
+      "imageName": "story3_page5"
+    },
+    {
+      "page_id": "6",
+      "narration": "When Little Red Riding Hood arrived and peeked inside, something seemed funny. \"Grandmother, what big ears you have!\" she said. \"The better to hear you with,\" chuckled the voice under the quilt.",
+      "imageName": "story3_page6",
+      "interaction": {
+        "prompt": "What did Little Red Riding Hood notice were big?",
+        "expectedAnswer": "the ears",
+        "answerAliases": ["big ears", "her ears", "ears"],
+        "choices": ["the ears", "the shoes"],
+        "hint": "They help you hear.",
+        "answerReveal": "She noticed the big ears under the quilt.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "7",
+      "narration": "\"And Grandmother, what a big nose you have!\" she giggled. \"The better to smell your yummy muffins with,\" said the voice, trying hard not to laugh.",
+      "imageName": "story3_page7"
+    },
+    {
+      "page_id": "8",
+      "narration": "Just then a friendly woodcutter passing by heard the giggling and peeked in the window. He recognized the wolf's bushy tail sticking out from under the quilt right away and laughed, \"Caught you, silly wolf!\"",
+      "imageName": "story3_page8",
+      "interaction": {
+        "prompt": "Who helped catch the wolf's trick?",
+        "expectedAnswer": "the woodcutter",
+        "answerAliases": ["a woodcutter", "woodcutter", "the man"],
+        "choices": ["the woodcutter", "a fish"],
+        "hint": "He was walking by with an axe over his shoulder.",
+        "answerReveal": "A friendly woodcutter helped catch the wolf's trick.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "9",
+      "narration": "The wolf jumped up, embarrassed, and admitted it was all just a silly game that had gone too far. He promised to stop playing tricks on people and scampered off to find his own supper in the forest instead.",
+      "imageName": "story3_page9"
+    },
+    {
+      "page_id": "10",
+      "narration": "Just then the real Grandmother came in from her garden, surprised to find visitors! Little Red Riding Hood hugged her tight and gave her the basket of muffins and berries.",
+      "imageName": "story3_page10",
+      "interaction": {
+        "prompt": "What did Little Red Riding Hood give Grandmother?",
+        "expectedAnswer": "the basket",
+        "answerAliases": ["muffins and berries", "the muffins", "the treats", "the basket of treats"],
+        "choices": ["the basket", "a hat"],
+        "hint": "It's what she carried the whole way.",
+        "answerReveal": "She gave Grandmother the basket of muffins and berries.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "11",
+      "narration": "Grandmother made tea, and they all sat together laughing about the wolf's silly disguise. From then on, Little Red Riding Hood always remembered to stay on the path and be extra careful in the forest.",
+      "imageName": "story3_page11",
+      "interaction": {
+        "prompt": "What did Little Red Riding Hood learn to do?",
+        "expectedAnswer": "stay on the path",
+        "answerAliases": ["be careful", "stay on the path and be careful", "follow the path"],
+        "choices": ["stay on the path", "climb the trees"],
+        "hint": "It's the safe way through the forest.",
+        "answerReveal": "She learned to stay on the path and be careful.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "12",
+      "narration": "Little Red Riding Hood skipped home that evening feeling proud and happy, with a promise to visit Grandmother again very soon.",
+      "imageName": "story3_page12",
+      "interaction": {
+        "prompt": "What was your favorite part of the story?",
+        "expectedAnswer": null,
+        "answerAliases": [],
+        "choices": [],
+        "hint": null,
+        "answerReveal": null,
+        "allowFreeResponse": true,
+        "autoListen": true
+      }
+    }
+  ]
+}

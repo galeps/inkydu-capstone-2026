@@ -1,0 +1,267 @@
+[
+  {
+    "word": "He",
+    "start": 0.079,
+    "end": 0.239
+  },
+  {
+    "word": "said,",
+    "start": 0.28,
+    "end": 0.539
+  },
+  {
+    "word": "\"Fire",
+    "start": 1.1,
+    "end": 1.439
+  },
+  {
+    "word": "on",
+    "start": 1.5,
+    "end": 1.599
+  },
+  {
+    "word": "the",
+    "start": 1.62,
+    "end": 1.679
+  },
+  {
+    "word": "Mountain",
+    "start": 1.759,
+    "end": 2.119
+  },
+  {
+    "word": "is",
+    "start": 2.22,
+    "end": 2.319
+  },
+  {
+    "word": "what",
+    "start": 2.359,
+    "end": 2.44
+  },
+  {
+    "word": "I",
+    "start": 2.5,
+    "end": 2.599
+  },
+  {
+    "word": "call",
+    "start": 2.659,
+    "end": 2.819
+  },
+  {
+    "word": "this",
+    "start": 2.859,
+    "end": 3.039
+  },
+  {
+    "word": "fiery",
+    "start": 3.159,
+    "end": 3.559
+  },
+  {
+    "word": "tune.",
+    "start": 3.659,
+    "end": 4.019
+  },
+  {
+    "word": "I",
+    "start": 4.5,
+    "end": 4.519
+  },
+  {
+    "word": "was",
+    "start": 4.579,
+    "end": 4.699
+  },
+  {
+    "word": "playing",
+    "start": 4.739,
+    "end": 5.019
+  },
+  {
+    "word": "so",
+    "start": 5.199,
+    "end": 5.319
+  },
+  {
+    "word": "fast",
+    "start": 5.46,
+    "end": 5.799
+  },
+  {
+    "word": "that",
+    "start": 5.859,
+    "end": 5.94
+  },
+  {
+    "word": "I",
+    "start": 5.98,
+    "end": 6.019
+  },
+  {
+    "word": "burned",
+    "start": 6.119,
+    "end": 6.339
+  },
+  {
+    "word": "my",
+    "start": 6.399,
+    "end": 6.5
+  },
+  {
+    "word": "cabin",
+    "start": 6.559,
+    "end": 6.899
+  },
+  {
+    "word": "to",
+    "start": 6.98,
+    "end": 7.099
+  },
+  {
+    "word": "ruins!\"",
+    "start": 7.139,
+    "end": 7.619
+  },
+  {
+    "word": "But",
+    "start": 8.239,
+    "end": 8.34
+  },
+  {
+    "word": "just",
+    "start": 8.399,
+    "end": 8.579
+  },
+  {
+    "word": "then",
+    "start": 8.639,
+    "end": 8.819
+  },
+  {
+    "word": "Billy",
+    "start": 8.92,
+    "end": 9.099
+  },
+  {
+    "word": "Bob",
+    "start": 9.179,
+    "end": 9.38
+  },
+  {
+    "word": "heard",
+    "start": 9.42,
+    "end": 9.559
+  },
+  {
+    "word": "a",
+    "start": 9.619,
+    "end": 9.659
+  },
+  {
+    "word": "noise,",
+    "start": 9.739,
+    "end": 10.099
+  },
+  {
+    "word": "this",
+    "start": 10.42,
+    "end": 10.579
+  },
+  {
+    "word": "time",
+    "start": 10.639,
+    "end": 10.88
+  },
+  {
+    "word": "a",
+    "start": 10.939,
+    "end": 11.0
+  },
+  {
+    "word": "sweet,",
+    "start": 11.079,
+    "end": 11.359
+  },
+  {
+    "word": "old",
+    "start": 11.519,
+    "end": 11.739
+  },
+  {
+    "word": "tune.",
+    "start": 11.819,
+    "end": 12.219
+  },
+  {
+    "word": "So",
+    "start": 12.639,
+    "end": 12.699
+  },
+  {
+    "word": "he",
+    "start": 12.759,
+    "end": 12.819
+  },
+  {
+    "word": "said",
+    "start": 12.899,
+    "end": 13.0
+  },
+  {
+    "word": "to",
+    "start": 13.039,
+    "end": 13.079
+  },
+  {
+    "word": "Bucky,",
+    "start": 13.139,
+    "end": 13.439
+  },
+  {
+    "word": "\"I",
+    "start": 13.92,
+    "end": 14.039
+  },
+  {
+    "word": "must",
+    "start": 14.079,
+    "end": 14.259
+  },
+  {
+    "word": "go",
+    "start": 14.359,
+    "end": 14.559
+  },
+  {
+    "word": "now",
+    "start": 14.619,
+    "end": 14.859
+  },
+  {
+    "word": "but",
+    "start": 14.979,
+    "end": 15.039
+  },
+  {
+    "word": "I'll",
+    "start": 15.099,
+    "end": 15.199
+  },
+  {
+    "word": "be",
+    "start": 15.239,
+    "end": 15.339
+  },
+  {
+    "word": "back",
+    "start": 15.399,
+    "end": 15.639
+  },
+  {
+    "word": "soon!\"",
+    "start": 15.719,
+    "end": 16.119
+  }
+]

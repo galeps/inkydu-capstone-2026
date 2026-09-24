@@ -1,0 +1,37 @@
+[
+  {
+    "word": "He",
+    "start": 0.059,
+    "end": 0.179
+  },
+  {
+    "word": "hopped",
+    "start": 0.219,
+    "end": 0.5
+  },
+  {
+    "word": "and",
+    "start": 0.519,
+    "end": 0.659
+  },
+  {
+    "word": "hopped",
+    "start": 0.68,
+    "end": 0.919
+  },
+  {
+    "word": "until",
+    "start": 0.959,
+    "end": 1.159
+  },
+  {
+    "word": "he",
+    "start": 1.22,
+    "end": 1.339
+  },
+  {
+    "word": "found...",
+    "start": 1.379,
+    "end": 1.719
+  }
+]

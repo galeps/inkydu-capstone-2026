@@ -1,0 +1,134 @@
+{
+  "pages": [
+    {
+      "page_id": "1",
+      "narration": "The Three Billy Goats Gruff: A Tale of Three Brave Goats and a Bridge to Cross.",
+      "imageName": "story6_page1"
+    },
+    {
+      "page_id": "2",
+      "narration": "Once three billy goat brothers lived in a rocky hillside pasture. Nearby was a green hillside with the sweetest, tastiest grass they had ever seen, but to reach it they had to cross a rickety wooden bridge.",
+      "imageName": "story6_page2",
+      "interaction": {
+        "prompt": "What did the goats have to cross to reach the sweet grass?",
+        "expectedAnswer": "a bridge",
+        "answerAliases": ["the bridge", "bridge"],
+        "choices": ["a bridge", "a mountain"],
+        "hint": "It goes over a stream.",
+        "answerReveal": "They had to cross a bridge.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "3",
+      "narration": "Under that bridge lived a grumpy troll who did not like anyone clip-clopping across his bridge without asking nicely first.",
+      "imageName": "story6_page3"
+    },
+    {
+      "page_id": "4",
+      "narration": "First, the smallest billy goat trotted onto the bridge. Trip, trap, trip, trap went his little hooves. \"Who's that trip-trapping on my bridge?\" grumbled the troll.",
+      "imageName": "story6_page4",
+      "interaction": {
+        "prompt": "Who crossed the bridge first?",
+        "expectedAnswer": "the smallest billy goat",
+        "answerAliases": ["the small goat", "the little goat", "smallest goat"],
+        "choices": ["the smallest billy goat", "the biggest billy goat"],
+        "hint": "He was the tiniest of the three brothers.",
+        "answerReveal": "The smallest billy goat crossed first.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "5",
+      "narration": "\"It is only me, the smallest billy goat,\" he said politely. \"Don't eat me, wait for my brother, he's much bigger and tastier.\" The troll thought that sounded like a good plan and let him pass.",
+      "imageName": "story6_page5"
+    },
+    {
+      "page_id": "6",
+      "narration": "Next came the middle billy goat. Trip, trap, trip, trap went his hooves, a little louder this time. \"Who's that trip-trapping on my bridge?\" grumbled the troll again.",
+      "imageName": "story6_page6",
+      "interaction": {
+        "prompt": "What sound did the goats' hooves make on the bridge?",
+        "expectedAnswer": "trip trap",
+        "answerAliases": ["trip trap trip trap", "trip-trap", "clip clop"],
+        "choices": ["trip trap", "quack quack"],
+        "hint": "It's the sound of little hooves walking on wood.",
+        "answerReveal": "Their hooves went trip, trap, trip, trap.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "7",
+      "narration": "\"It is only me, the middle billy goat,\" he said. \"Wait for my brother, he's the biggest and tastiest of all.\" The troll liked that idea even better and let him cross too.",
+      "imageName": "story6_page7"
+    },
+    {
+      "page_id": "8",
+      "narration": "Finally, the biggest billy goat stepped onto the bridge. Trip, TRAP, trip, TRAP went his big heavy hooves, loud as thunder. \"Who's that trip-trapping on my bridge?\" bellowed the troll.",
+      "imageName": "story6_page8",
+      "interaction": {
+        "prompt": "Which goat crossed the bridge last?",
+        "expectedAnswer": "the biggest billy goat",
+        "answerAliases": ["the big goat", "biggest goat", "the largest goat"],
+        "choices": ["the biggest billy goat", "the smallest billy goat"],
+        "hint": "He was the largest and had the loudest hooves.",
+        "answerReveal": "The biggest billy goat crossed last.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "9",
+      "narration": "\"It is I, the biggest billy goat Gruff!\" he announced bravely. The troll jumped up to block the way, but the big billy goat lowered his strong horns and gave a mighty stomp.",
+      "imageName": "story6_page9"
+    },
+    {
+      "page_id": "10",
+      "narration": "The troll got such a fright at the big goat's brave stomp that he went tumbling off the bridge and scurried far away into the forest, never to bother the goats again.",
+      "imageName": "story6_page10",
+      "interaction": {
+        "prompt": "What did the troll do after the big goat's brave stomp?",
+        "expectedAnswer": "he ran away",
+        "answerAliases": ["ran off", "he scurried away", "he left", "he tumbled away"],
+        "choices": ["he ran away", "he made lunch"],
+        "hint": "He got a big fright and left.",
+        "answerReveal": "The troll ran away and never came back.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "11",
+      "narration": "All three billy goat brothers trotted happily across the bridge and up to the green hillside, munching the sweetest grass they had ever tasted.",
+      "imageName": "story6_page11",
+      "interaction": {
+        "prompt": "Where did the three goats finally get to eat?",
+        "expectedAnswer": "the green hillside",
+        "answerAliases": ["the hillside", "the green grass", "the grassy hill"],
+        "choices": ["the green hillside", "the rocky pasture"],
+        "hint": "It's the place with the sweetest grass.",
+        "answerReveal": "They finally got to eat on the green hillside.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "12",
+      "narration": "From that day on, the three billy goats crossed the bridge every day without any trouble at all, growing round and happy on the sweetest grass in the valley.",
+      "imageName": "story6_page12",
+      "interaction": {
+        "prompt": "What was your favorite part of the story?",
+        "expectedAnswer": null,
+        "answerAliases": [],
+        "choices": [],
+        "hint": null,
+        "answerReveal": null,
+        "allowFreeResponse": true,
+        "autoListen": true
+      }
+    }
+  ]
+}

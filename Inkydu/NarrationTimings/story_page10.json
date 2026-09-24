@@ -1,0 +1,142 @@
+[
+  {
+    "word": "Billy",
+    "start": 0.099,
+    "end": 0.28
+  },
+  {
+    "word": "Bob",
+    "start": 0.379,
+    "end": 0.639
+  },
+  {
+    "word": "turned",
+    "start": 0.68,
+    "end": 0.859
+  },
+  {
+    "word": "to",
+    "start": 0.899,
+    "end": 0.959
+  },
+  {
+    "word": "the",
+    "start": 1.0,
+    "end": 1.079
+  },
+  {
+    "word": "Bunnyfields",
+    "start": 1.1,
+    "end": 1.699
+  },
+  {
+    "word": "and",
+    "start": 1.719,
+    "end": 1.879
+  },
+  {
+    "word": "turned",
+    "start": 1.919,
+    "end": 2.119
+  },
+  {
+    "word": "to",
+    "start": 2.139,
+    "end": 2.22
+  },
+  {
+    "word": "the",
+    "start": 2.24,
+    "end": 2.279
+  },
+  {
+    "word": "McFluffs.",
+    "start": 2.319,
+    "end": 2.839
+  },
+  {
+    "word": "He",
+    "start": 3.24,
+    "end": 3.339
+  },
+  {
+    "word": "shouted,",
+    "start": 3.46,
+    "end": 3.98
+  },
+  {
+    "word": "no",
+    "start": 4.039,
+    "end": 4.279
+  },
+  {
+    "word": "more",
+    "start": 4.299,
+    "end": 4.619
+  },
+  {
+    "word": "fighting.",
+    "start": 4.659,
+    "end": 5.039
+  },
+  {
+    "word": "Enough",
+    "start": 5.299,
+    "end": 5.539
+  },
+  {
+    "word": "is",
+    "start": 5.54,
+    "end": 5.659
+  },
+  {
+    "word": "enough!",
+    "start": 5.739,
+    "end": 6.059
+  },
+  {
+    "word": "Let's",
+    "start": 6.159,
+    "end": 6.319
+  },
+  {
+    "word": "sit",
+    "start": 6.339,
+    "end": 6.46
+  },
+  {
+    "word": "down",
+    "start": 6.48,
+    "end": 6.619
+  },
+  {
+    "word": "and",
+    "start": 6.639,
+    "end": 6.759
+  },
+  {
+    "word": "talk.",
+    "start": 6.859,
+    "end": 7.139
+  },
+  {
+    "word": "Let's",
+    "start": 7.199,
+    "end": 7.379
+  },
+  {
+    "word": "drink",
+    "start": 7.399,
+    "end": 7.599
+  },
+  {
+    "word": "carrot",
+    "start": 7.639,
+    "end": 7.919
+  },
+  {
+    "word": "juice.",
+    "start": 7.96,
+    "end": 8.279
+  }
+]

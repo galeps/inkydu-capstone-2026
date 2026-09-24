@@ -1,0 +1,738 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0F749D3A0536AFB6DCAF600D /* InkyduEngine in Frameworks */ = {isa = PBXBuildFile; productRef = 30F0D0F5017632006FD40047 /* InkyduEngine */; };
+		B4EC47E20C6361CAD5F6D514 /* ElevenLabs in Frameworks */ = {isa = PBXBuildFile; productRef = BE181458B4BB24231F30437E /* ElevenLabs */; };
+		97409059F35A6174912346D9 /* LiveKit in Frameworks */ = {isa = PBXBuildFile; productRef = C4684856D562A1F4EFEC96F8 /* LiveKit */; };
+		53FC21E83FA31B65A7598E54 /* AudioHardwareController.swift in Sources */ = {isa = PBXBuildFile; fileRef = C782B180782330CB8344368D /* AudioHardwareController.swift */; };
+		A59C37AAF7788CC9DB8EFBEC /* AudioSessionHandoffTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = E9E46C8A2DA0738947B77455 /* AudioSessionHandoffTests.swift */; };
+		14132002C76E13DBBD4CAD97 /* FakeAudioHardwareController.swift in Sources */ = {isa = PBXBuildFile; fileRef = 91B612DFAE26C56B551A730B /* FakeAudioHardwareController.swift */; };
+		EE01A1000D04AB597B8879F7 /* LiveKitAudioLifecycleTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F1E35139EE9E43DBCF1731A0 /* LiveKitAudioLifecycleTests.swift */; };
+		BF1F993D0BFFC8B2097D465C /* SarahVoiceCoverageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 68C83EE42B315850D9236BCE /* SarahVoiceCoverageTests.swift */; };
+		BF9144B32F9598C400703A7A /* story.json in Resources */ = {isa = PBXBuildFile; fileRef = BF9144AF2F9598C400703A7A /* story.json */; };
+		BF9144B62F9598C400703A7A /* StoryController.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF9144B02F9598C400703A7A /* StoryController.swift */; };
+		BF9144BA2F9598DD00703A7A /* InkyduApp.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF9144B72F9598DD00703A7A /* InkyduApp.swift */; };
+		BF9144BC2F9598DD00703A7A /* NarrationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF9144B92F9598DD00703A7A /* NarrationManager.swift */; };
+		BF9144BE2F9598F300703A7A /* ContentView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BF9144BD2F9598F300703A7A /* ContentView.swift */; };
+		BF9144C02F95990A00703A7A /* Assets.xcassets in Resources */ = {isa = PBXBuildFile; fileRef = BF9144BF2F95990A00703A7A /* Assets.xcassets */; };
+		BFDAEBA62F98055F00DB80CA /* AITeacherService.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFDAEBA52F98055A00DB80CA /* AITeacherService.swift */; };
+		BFDAEBA82F9816D500DB80CA /* InkyduCharacterView.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFDAEBA72F9816CE00DB80CA /* InkyduCharacterView.swift */; };
+		BFDAEBAA2F98313000DB80CA /* StoryExperienceViewModel.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFDAEBA92F98312900DB80CA /* StoryExperienceViewModel.swift */; };
+		BFDAEBAC2F98319700DB80CA /* StoryModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFDAEBAB2F98319400DB80CA /* StoryModels.swift */; };
+		BFDAEBB02F984C4600DB80CA /* TeacherResponses.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFDAEBAF2F984C3400DB80CA /* TeacherResponses.swift */; };
+		BFDAEBB22F98629700DB80CA /* InkyduAIModels.swift in Sources */ = {isa = PBXBuildFile; fileRef = BFDAEBB12F98628E00DB80CA /* InkyduAIModels.swift */; };
+		9E96F6D75B73ACD15F7B9EA0 /* story2.json in Resources */ = {isa = PBXBuildFile; fileRef = 6F2FDD52570F824600642D0F /* story2.json */; };
+		DF162DA7AD6C6841CA2F9D43 /* StoryCatalog.swift in Sources */ = {isa = PBXBuildFile; fileRef = 26842EF776BBE8E571A99029 /* StoryCatalog.swift */; };
+		B0270D310B798DE2527C1103 /* story3.json in Resources */ = {isa = PBXBuildFile; fileRef = DF0ABEAB773DA807EB542BDF /* story3.json */; };
+		321E56686E1786082A8809FF /* story4.json in Resources */ = {isa = PBXBuildFile; fileRef = AA7EDBF7A20D28F561B6F902 /* story4.json */; };
+		AB45662FDB988FC222A2914D /* story5.json in Resources */ = {isa = PBXBuildFile; fileRef = 69F6ACAD086B7435AAA49B46 /* story5.json */; };
+		605634AA705DA7C41430F810 /* story6.json in Resources */ = {isa = PBXBuildFile; fileRef = AFFEABD8B4B97E4B06434B52 /* story6.json */; };
+		6B72C62BC306CB41C5077C29 /* NarrationAudio in Resources */ = {isa = PBXBuildFile; fileRef = 24567B1DCDACF596BB715699 /* NarrationAudio */; };
+		FDD06594C8D05788C7AC434B /* story7.json in Resources */ = {isa = PBXBuildFile; fileRef = 97835B2929D82FED168D0D9B /* story7.json */; };
+		55FE793B5C2C132FC61112C4 /* FeatureFlags.swift in Sources */ = {isa = PBXBuildFile; fileRef = FE68A06B2C73898394440384 /* FeatureFlags.swift */; };
+		2C20F38D649750ABB2DE84A3 /* StoryConversationState.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E1C56CCFA20AC8C8C23FCB4 /* StoryConversationState.swift */; };
+		F3915E3B16ACA6562EA1DD8A /* StoryConversationContext.swift in Sources */ = {isa = PBXBuildFile; fileRef = EDE785DF08B98E31F56190A6 /* StoryConversationContext.swift */; };
+		8E3A45F6CC39BFCF5B6845A1 /* InkyduLiveConversationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 53C4BFDD693F5C5F23208204 /* InkyduLiveConversationProvider.swift */; };
+		3B1A88C349AA2C9A19B3E4A5 /* InkyduBackendClient.swift in Sources */ = {isa = PBXBuildFile; fileRef = B0BC6522F74B74613FF3C953 /* InkyduBackendClient.swift */; };
+		12A8BF336F8E6759575B3B89 /* ElevenLabsConversationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = D65850268D33458475D7660D /* ElevenLabsConversationProvider.swift */; };
+		A2E3B70D615C40F5E5E385CE /* AudioConversationCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = C8171D49913D7DA5E15EB0AA /* AudioConversationCoordinator.swift */; };
+		CDFA64EE63DB51A54A30739F /* InkyduDemoConfiguration.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5CB66D729903752EBCDF18DA /* InkyduDemoConfiguration.swift */; };
+		165F170BFF7D83F3E2D20B89 /* ElevenLabsConnectionMode.swift in Sources */ = {isa = PBXBuildFile; fileRef = F57DE909B37FEF59CC34E901 /* ElevenLabsConnectionMode.swift */; };
+		30F1010093019CA7E7790986 /* WordTiming.swift in Sources */ = {isa = PBXBuildFile; fileRef = 2356E515B593B2996E4EA102 /* WordTiming.swift */; };
+		272CCD0882EE42559BCA38C1 /* ReadAlongTextView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 707C5B866A10E94E82CAC510 /* ReadAlongTextView.swift */; };
+		39305BBE8110944E2763CCAC /* NarrationTimings in Resources */ = {isa = PBXBuildFile; fileRef = 4E8C158FFC11760DD0A7A175 /* NarrationTimings */; };
+		543110D48DEDA1D30A5EED92 /* ChildTurnPolicy.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1DDA32965D55F678815B12F9 /* ChildTurnPolicy.swift */; };
+		22FF24ACBCEBCAB04AB477DA /* AskInkyduButtonPresentation.swift in Sources */ = {isa = PBXBuildFile; fileRef = B33EA18A5B6E72F30B8B38CC /* AskInkyduButtonPresentation.swift */; };
+		1CA24B58B8936F0088F53F6D /* StorySoFarContextBuilder.swift in Sources */ = {isa = PBXBuildFile; fileRef = 894BFE3CCE0FC7048BF0F598 /* StorySoFarContextBuilder.swift */; };
+		106984685DD0CC631D6195CC /* NetworkMonitor.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9ABC14ADDB68511BC3EB20D7 /* NetworkMonitor.swift */; };
+		69F403958257FB57A1CDF059 /* Haptics.swift in Sources */ = {isa = PBXBuildFile; fileRef = 7FFB76FCCAB73762897DF0FD /* Haptics.swift */; };
+		CEF7BCBE1403D2A8F4CBA851 /* FakeLiveConversationProvider.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9A483581F2A9E31CE4FD1FFC /* FakeLiveConversationProvider.swift */; };
+		FE92D29DAE17C86C5FCE0A5A /* AudioConversationCoordinatorTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5E91124026AB92720750D799 /* AudioConversationCoordinatorTests.swift */; };
+		C56F8A90AA600352CF8F7D99 /* DemoConfigurationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5EE536B958112C7973537D25 /* DemoConfigurationTests.swift */; };
+		04CF962A53DEA0DC9BD8900F /* StoryConversationContextTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 514B254E538739C9ECB919B8 /* StoryConversationContextTests.swift */; };
+		F4D6AC8BD3609DAEB1D21B39 /* NoAppleSpeechRecognitionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5ECEFA7AEF4C4C7E85E9F2A0 /* NoAppleSpeechRecognitionTests.swift */; };
+		94675F6491C3B73363225EE4 /* StorySoFarContextBuilderTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9A5782D9E9C0C8A70B3A5A2 /* StorySoFarContextBuilderTests.swift */; };
+		0DABB00ECE36FADE817380CD /* AskInkyduButtonPresentationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1E5A40F4FE5B99A31490B416 /* AskInkyduButtonPresentationTests.swift */; };
+		7D25B244DA4E454407DB7824 /* TestSupport.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5399D0F5BFE1248C84049D40 /* TestSupport.swift */; };
+		104AD50B3945D1EEFA650389 /* NonInteractionPageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = B04FE71D9FE5CAE736287BD6 /* NonInteractionPageTests.swift */; };
+		34797EA5756CE16D2EC1D966 /* ListeningReadinessTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D1410CFF7A323473D740B443 /* ListeningReadinessTests.swift */; };
+		14AF1C23A978D1B5D69623F9 /* NoSpeechHandlingTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 165F935C9929B637433F1347 /* NoSpeechHandlingTests.swift */; };
+		D5C83B1A482A1EFC82A5724E /* StoryQuestionDuringComprehensionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8F4EA8D0F34700E09D377EA5 /* StoryQuestionDuringComprehensionTests.swift */; };
+		9879C5D7B51103A58125455A /* FallbackChoiceTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = BA5456212F2CA6E82558EBDF /* FallbackChoiceTests.swift */; };
+		53AD44E0C9A9359CB9EC1D94 /* AskInkyduTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = F8E99DD2CF81EB2D9477BABF /* AskInkyduTests.swift */; };
+		B5EA2EFAB67C94C8B797A33A /* ReadAlongCoverageTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5F4826803BBFDFB785866C13 /* ReadAlongCoverageTests.swift */; };
+		654D1242A5AFFD0C5CDA6735 /* AudioModeAndOfflineTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9385A4670D873545D34DF161 /* AudioModeAndOfflineTests.swift */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		3D3FF433DA00A6BF0346E752 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = BF9144412F9566F300703A7A /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = BF9144482F9566F300703A7A;
+			remoteInfo = Inkydu;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		BF6043272F968E3600FBCDFD /* Inkydu.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Inkydu.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		BF9144AF2F9598C400703A7A /* story.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = story.json; sourceTree = "<group>"; };
+		BF9144B02F9598C400703A7A /* StoryController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryController.swift; sourceTree = "<group>"; };
+		BF9144B72F9598DD00703A7A /* InkyduApp.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InkyduApp.swift; sourceTree = "<group>"; };
+		BF9144B92F9598DD00703A7A /* NarrationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NarrationManager.swift; sourceTree = "<group>"; };
+		BF9144BD2F9598F300703A7A /* ContentView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ContentView.swift; sourceTree = "<group>"; };
+		BF9144BF2F95990A00703A7A /* Assets.xcassets */ = {isa = PBXFileReference; lastKnownFileType = folder.assetcatalog; path = Assets.xcassets; sourceTree = "<group>"; };
+		BFDAEBA52F98055A00DB80CA /* AITeacherService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AITeacherService.swift; sourceTree = "<group>"; };
+		BFDAEBA72F9816CE00DB80CA /* InkyduCharacterView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InkyduCharacterView.swift; sourceTree = "<group>"; };
+		BFDAEBA92F98312900DB80CA /* StoryExperienceViewModel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryExperienceViewModel.swift; sourceTree = "<group>"; };
+		BFDAEBAB2F98319400DB80CA /* StoryModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryModels.swift; sourceTree = "<group>"; };
+		BFDAEBAD2F9836EA00DB80CA /* Info.plist */ = {isa = PBXFileReference; lastKnownFileType = text.plist; path = Info.plist; sourceTree = "<group>"; };
+		BFDAEBAF2F984C3400DB80CA /* TeacherResponses.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TeacherResponses.swift; sourceTree = "<group>"; };
+		BFDAEBB12F98628E00DB80CA /* InkyduAIModels.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = InkyduAIModels.swift; sourceTree = "<group>"; };
+		6F2FDD52570F824600642D0F /* story2.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = story2.json; sourceTree = "<group>"; };
+		26842EF776BBE8E571A99029 /* StoryCatalog.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryCatalog.swift; sourceTree = "<group>"; };
+		DF0ABEAB773DA807EB542BDF /* story3.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = story3.json; sourceTree = "<group>"; };
+		AA7EDBF7A20D28F561B6F902 /* story4.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = story4.json; sourceTree = "<group>"; };
+		69F6ACAD086B7435AAA49B46 /* story5.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = story5.json; sourceTree = "<group>"; };
+		AFFEABD8B4B97E4B06434B52 /* story6.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = story6.json; sourceTree = "<group>"; };
+		24567B1DCDACF596BB715699 /* NarrationAudio */ = {isa = PBXFileReference; lastKnownFileType = folder; path = NarrationAudio; sourceTree = "<group>"; };
+		97835B2929D82FED168D0D9B /* story7.json */ = {isa = PBXFileReference; lastKnownFileType = text.json; path = story7.json; sourceTree = "<group>"; };
+		FE68A06B2C73898394440384 /* FeatureFlags.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FeatureFlags.swift; sourceTree = "<group>"; };
+		5E1C56CCFA20AC8C8C23FCB4 /* StoryConversationState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveConversation/StoryConversationState.swift; sourceTree = "<group>"; };
+		EDE785DF08B98E31F56190A6 /* StoryConversationContext.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveConversation/StoryConversationContext.swift; sourceTree = "<group>"; };
+		53C4BFDD693F5C5F23208204 /* InkyduLiveConversationProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveConversation/InkyduLiveConversationProvider.swift; sourceTree = "<group>"; };
+		B0BC6522F74B74613FF3C953 /* InkyduBackendClient.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveConversation/InkyduBackendClient.swift; sourceTree = "<group>"; };
+		D65850268D33458475D7660D /* ElevenLabsConversationProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveConversation/ElevenLabsConversationProvider.swift; sourceTree = "<group>"; };
+		C782B180782330CB8344368D /* AudioHardwareController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveConversation/AudioHardwareController.swift; sourceTree = "<group>"; };
+		C8171D49913D7DA5E15EB0AA /* AudioConversationCoordinator.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveConversation/AudioConversationCoordinator.swift; sourceTree = "<group>"; };
+		5CB66D729903752EBCDF18DA /* InkyduDemoConfiguration.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Configuration/InkyduDemoConfiguration.swift; sourceTree = "<group>"; };
+		F57DE909B37FEF59CC34E901 /* ElevenLabsConnectionMode.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveConversation/ElevenLabsConnectionMode.swift; sourceTree = "<group>"; };
+		2356E515B593B2996E4EA102 /* WordTiming.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadAlong/WordTiming.swift; sourceTree = "<group>"; };
+		707C5B866A10E94E82CAC510 /* ReadAlongTextView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadAlong/ReadAlongTextView.swift; sourceTree = "<group>"; };
+		4E8C158FFC11760DD0A7A175 /* NarrationTimings */ = {isa = PBXFileReference; lastKnownFileType = folder; path = NarrationTimings; sourceTree = "<group>"; };
+		1DDA32965D55F678815B12F9 /* ChildTurnPolicy.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChildTurnPolicy.swift; sourceTree = "<group>"; };
+		B33EA18A5B6E72F30B8B38CC /* AskInkyduButtonPresentation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskInkyduButtonPresentation.swift; sourceTree = "<group>"; };
+		894BFE3CCE0FC7048BF0F598 /* StorySoFarContextBuilder.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveConversation/StorySoFarContextBuilder.swift; sourceTree = "<group>"; };
+		9ABC14ADDB68511BC3EB20D7 /* NetworkMonitor.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NetworkMonitor.swift; sourceTree = "<group>"; };
+		7FFB76FCCAB73762897DF0FD /* Haptics.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Haptics.swift; sourceTree = "<group>"; };
+		52F3F6F7B5C9878EF04AF9D3 /* InkyduTests.xctest */ = {isa = PBXFileReference; explicitFileType = wrapper.cfbundle; includeInIndex = 0; path = InkyduTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+		9A483581F2A9E31CE4FD1FFC /* FakeLiveConversationProvider.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeLiveConversationProvider.swift; sourceTree = "<group>"; };
+		E9E46C8A2DA0738947B77455 /* AudioSessionHandoffTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioSessionHandoffTests.swift; sourceTree = "<group>"; };
+		91B612DFAE26C56B551A730B /* FakeAudioHardwareController.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FakeAudioHardwareController.swift; sourceTree = "<group>"; };
+		F1E35139EE9E43DBCF1731A0 /* LiveKitAudioLifecycleTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LiveKitAudioLifecycleTests.swift; sourceTree = "<group>"; };
+		68C83EE42B315850D9236BCE /* SarahVoiceCoverageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SarahVoiceCoverageTests.swift; sourceTree = "<group>"; };
+		5E91124026AB92720750D799 /* AudioConversationCoordinatorTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioConversationCoordinatorTests.swift; sourceTree = "<group>"; };
+		5EE536B958112C7973537D25 /* DemoConfigurationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DemoConfigurationTests.swift; sourceTree = "<group>"; };
+		514B254E538739C9ECB919B8 /* StoryConversationContextTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryConversationContextTests.swift; sourceTree = "<group>"; };
+		5ECEFA7AEF4C4C7E85E9F2A0 /* NoAppleSpeechRecognitionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoAppleSpeechRecognitionTests.swift; sourceTree = "<group>"; };
+		F9A5782D9E9C0C8A70B3A5A2 /* StorySoFarContextBuilderTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StorySoFarContextBuilderTests.swift; sourceTree = "<group>"; };
+		1E5A40F4FE5B99A31490B416 /* AskInkyduButtonPresentationTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskInkyduButtonPresentationTests.swift; sourceTree = "<group>"; };
+		5399D0F5BFE1248C84049D40 /* TestSupport.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TestSupport.swift; sourceTree = "<group>"; };
+		B04FE71D9FE5CAE736287BD6 /* NonInteractionPageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NonInteractionPageTests.swift; sourceTree = "<group>"; };
+		D1410CFF7A323473D740B443 /* ListeningReadinessTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ListeningReadinessTests.swift; sourceTree = "<group>"; };
+		165F935C9929B637433F1347 /* NoSpeechHandlingTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoSpeechHandlingTests.swift; sourceTree = "<group>"; };
+		8F4EA8D0F34700E09D377EA5 /* StoryQuestionDuringComprehensionTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = StoryQuestionDuringComprehensionTests.swift; sourceTree = "<group>"; };
+		BA5456212F2CA6E82558EBDF /* FallbackChoiceTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FallbackChoiceTests.swift; sourceTree = "<group>"; };
+		F8E99DD2CF81EB2D9477BABF /* AskInkyduTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AskInkyduTests.swift; sourceTree = "<group>"; };
+		5F4826803BBFDFB785866C13 /* ReadAlongCoverageTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReadAlongCoverageTests.swift; sourceTree = "<group>"; };
+		9385A4670D873545D34DF161 /* AudioModeAndOfflineTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = AudioModeAndOfflineTests.swift; sourceTree = "<group>"; };
+/* End PBXFileReference section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		BF9144462F9566F300703A7A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				0F749D3A0536AFB6DCAF600D /* InkyduEngine in Frameworks */,
+				B4EC47E20C6361CAD5F6D514 /* ElevenLabs in Frameworks */,
+				97409059F35A6174912346D9 /* LiveKit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		F9EA6B7C6ECEA32CF81048DC /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		BF9144402F9566F300703A7A = {
+			isa = PBXGroup;
+			children = (
+				BF9144AE2F95987700703A7A /* Inkydu */,
+				F5C9196B75891CDE122443AA /* InkyduTests */,
+				BF6043272F968E3600FBCDFD /* Inkydu.app */,
+				52F3F6F7B5C9878EF04AF9D3 /* InkyduTests.xctest */,
+			);
+			sourceTree = "<group>";
+		};
+		F5C9196B75891CDE122443AA /* InkyduTests */ = {
+			isa = PBXGroup;
+			children = (
+				9A483581F2A9E31CE4FD1FFC /* FakeLiveConversationProvider.swift */,
+				5E91124026AB92720750D799 /* AudioConversationCoordinatorTests.swift */,
+				5EE536B958112C7973537D25 /* DemoConfigurationTests.swift */,
+				514B254E538739C9ECB919B8 /* StoryConversationContextTests.swift */,
+				5ECEFA7AEF4C4C7E85E9F2A0 /* NoAppleSpeechRecognitionTests.swift */,
+				F9A5782D9E9C0C8A70B3A5A2 /* StorySoFarContextBuilderTests.swift */,
+				1E5A40F4FE5B99A31490B416 /* AskInkyduButtonPresentationTests.swift */,
+				5399D0F5BFE1248C84049D40 /* TestSupport.swift */,
+				B04FE71D9FE5CAE736287BD6 /* NonInteractionPageTests.swift */,
+				D1410CFF7A323473D740B443 /* ListeningReadinessTests.swift */,
+				165F935C9929B637433F1347 /* NoSpeechHandlingTests.swift */,
+				8F4EA8D0F34700E09D377EA5 /* StoryQuestionDuringComprehensionTests.swift */,
+				BA5456212F2CA6E82558EBDF /* FallbackChoiceTests.swift */,
+				F8E99DD2CF81EB2D9477BABF /* AskInkyduTests.swift */,
+				5F4826803BBFDFB785866C13 /* ReadAlongCoverageTests.swift */,
+				9385A4670D873545D34DF161 /* AudioModeAndOfflineTests.swift */,
+				E9E46C8A2DA0738947B77455 /* AudioSessionHandoffTests.swift */,
+				91B612DFAE26C56B551A730B /* FakeAudioHardwareController.swift */,
+				F1E35139EE9E43DBCF1731A0 /* LiveKitAudioLifecycleTests.swift */,
+				68C83EE42B315850D9236BCE /* SarahVoiceCoverageTests.swift */,
+			);
+			path = InkyduTests;
+			sourceTree = "<group>";
+		};
+		BF9144AE2F95987700703A7A /* Inkydu */ = {
+			isa = PBXGroup;
+			children = (
+				BFDAEBA52F98055A00DB80CA /* AITeacherService.swift */,
+				BFDAEBAF2F984C3400DB80CA /* TeacherResponses.swift */,
+				BFDAEBAB2F98319400DB80CA /* StoryModels.swift */,
+				BF9144BF2F95990A00703A7A /* Assets.xcassets */,
+				BF9144BD2F9598F300703A7A /* ContentView.swift */,
+				BFDAEBA92F98312900DB80CA /* StoryExperienceViewModel.swift */,
+				BFDAEBB12F98628E00DB80CA /* InkyduAIModels.swift */,
+				BFDAEBA72F9816CE00DB80CA /* InkyduCharacterView.swift */,
+				BF9144B72F9598DD00703A7A /* InkyduApp.swift */,
+				BFDAEBAD2F9836EA00DB80CA /* Info.plist */,
+				BF9144B92F9598DD00703A7A /* NarrationManager.swift */,
+				BF9144AF2F9598C400703A7A /* story.json */,
+				BF9144B02F9598C400703A7A /* StoryController.swift */,
+				6F2FDD52570F824600642D0F /* story2.json */,
+				26842EF776BBE8E571A99029 /* StoryCatalog.swift */,
+				DF0ABEAB773DA807EB542BDF /* story3.json */,
+				AA7EDBF7A20D28F561B6F902 /* story4.json */,
+				69F6ACAD086B7435AAA49B46 /* story5.json */,
+				AFFEABD8B4B97E4B06434B52 /* story6.json */,
+				24567B1DCDACF596BB715699 /* NarrationAudio */,
+				97835B2929D82FED168D0D9B /* story7.json */,
+				FE68A06B2C73898394440384 /* FeatureFlags.swift */,
+				5E1C56CCFA20AC8C8C23FCB4 /* StoryConversationState.swift */,
+				EDE785DF08B98E31F56190A6 /* StoryConversationContext.swift */,
+				53C4BFDD693F5C5F23208204 /* InkyduLiveConversationProvider.swift */,
+				B0BC6522F74B74613FF3C953 /* InkyduBackendClient.swift */,
+				D65850268D33458475D7660D /* ElevenLabsConversationProvider.swift */,
+				C8171D49913D7DA5E15EB0AA /* AudioConversationCoordinator.swift */,
+				5CB66D729903752EBCDF18DA /* InkyduDemoConfiguration.swift */,
+				F57DE909B37FEF59CC34E901 /* ElevenLabsConnectionMode.swift */,
+				2356E515B593B2996E4EA102 /* WordTiming.swift */,
+				707C5B866A10E94E82CAC510 /* ReadAlongTextView.swift */,
+				4E8C158FFC11760DD0A7A175 /* NarrationTimings */,
+				1DDA32965D55F678815B12F9 /* ChildTurnPolicy.swift */,
+				B33EA18A5B6E72F30B8B38CC /* AskInkyduButtonPresentation.swift */,
+				894BFE3CCE0FC7048BF0F598 /* StorySoFarContextBuilder.swift */,
+				9ABC14ADDB68511BC3EB20D7 /* NetworkMonitor.swift */,
+				7FFB76FCCAB73762897DF0FD /* Haptics.swift */,
+				C782B180782330CB8344368D /* AudioHardwareController.swift */,
+			);
+			path = Inkydu;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		BF9144482F9566F300703A7A /* Inkydu */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = BF9144542F9566F500703A7A /* Build configuration list for PBXNativeTarget "Inkydu" */;
+			buildPhases = (
+				BF9144452F9566F300703A7A /* Sources */,
+				BF9144462F9566F300703A7A /* Frameworks */,
+				BF9144472F9566F300703A7A /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			name = Inkydu;
+			packageProductDependencies = (
+				30F0D0F5017632006FD40047 /* InkyduEngine */,
+				BE181458B4BB24231F30437E /* ElevenLabs */,
+				C4684856D562A1F4EFEC96F8 /* LiveKit */,
+			);
+			productName = Inkydu;
+			productReference = BF6043272F968E3600FBCDFD /* Inkydu.app */;
+			productType = "com.apple.product-type.application";
+		};
+		1563E392F1E27003CB1B3CEA /* InkyduTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = 8507BF079E1B35C42EDE9F4F /* Build configuration list for PBXNativeTarget "InkyduTests" */;
+			buildPhases = (
+				1E9A7CA2B1AA1118A4B2B67C /* Sources */,
+				F9EA6B7C6ECEA32CF81048DC /* Frameworks */,
+				DDDEC086666CB4314FC9CABB /* Resources */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				F807133AD46DE8D6AD472128 /* PBXTargetDependency */,
+			);
+			name = InkyduTests;
+			productName = InkyduTests;
+			productReference = 52F3F6F7B5C9878EF04AF9D3 /* InkyduTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		BF9144412F9566F300703A7A /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = 1;
+				LastSwiftUpdateCheck = 2620;
+				LastUpgradeCheck = 2620;
+				TargetAttributes = {
+					BF9144482F9566F300703A7A = {
+						CreatedOnToolsVersion = 26.2;
+						LastSwiftMigration = 2620;
+					};
+					1563E392F1E27003CB1B3CEA = {
+						CreatedOnToolsVersion = 26.2;
+						TestTargetID = BF9144482F9566F300703A7A;
+					};
+				};
+			};
+			buildConfigurationList = BF9144442F9566F300703A7A /* Build configuration list for PBXProject "Inkydu" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				en,
+				Base,
+			);
+			mainGroup = BF9144402F9566F300703A7A;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				ED40B2318741703C29B2056A /* XCLocalSwiftPackageReference "InkyduEngine" */,
+				BDF0EF8C1391C1F39BE66EC0 /* XCRemoteSwiftPackageReference "elevenlabs-swift-sdk" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = BF9144402F9566F300703A7A;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				BF9144482F9566F300703A7A /* Inkydu */,
+				1563E392F1E27003CB1B3CEA /* InkyduTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		BF9144472F9566F300703A7A /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BF9144C02F95990A00703A7A /* Assets.xcassets in Resources */,
+				BF9144B32F9598C400703A7A /* story.json in Resources */,
+				9E96F6D75B73ACD15F7B9EA0 /* story2.json in Resources */,
+				B0270D310B798DE2527C1103 /* story3.json in Resources */,
+				321E56686E1786082A8809FF /* story4.json in Resources */,
+				AB45662FDB988FC222A2914D /* story5.json in Resources */,
+				605634AA705DA7C41430F810 /* story6.json in Resources */,
+				6B72C62BC306CB41C5077C29 /* NarrationAudio in Resources */,
+				39305BBE8110944E2763CCAC /* NarrationTimings in Resources */,
+				FDD06594C8D05788C7AC434B /* story7.json in Resources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		DDDEC086666CB4314FC9CABB /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		BF9144452F9566F300703A7A /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				BFDAEBA62F98055F00DB80CA /* AITeacherService.swift in Sources */,
+				BFDAEBB02F984C4600DB80CA /* TeacherResponses.swift in Sources */,
+				BF9144BE2F9598F300703A7A /* ContentView.swift in Sources */,
+				BFDAEBA82F9816D500DB80CA /* InkyduCharacterView.swift in Sources */,
+				BF9144B62F9598C400703A7A /* StoryController.swift in Sources */,
+				BFDAEBAA2F98313000DB80CA /* StoryExperienceViewModel.swift in Sources */,
+				BF9144BA2F9598DD00703A7A /* InkyduApp.swift in Sources */,
+				BFDAEBB22F98629700DB80CA /* InkyduAIModels.swift in Sources */,
+				55FE793B5C2C132FC61112C4 /* FeatureFlags.swift in Sources */,
+				2C20F38D649750ABB2DE84A3 /* StoryConversationState.swift in Sources */,
+				F3915E3B16ACA6562EA1DD8A /* StoryConversationContext.swift in Sources */,
+				8E3A45F6CC39BFCF5B6845A1 /* InkyduLiveConversationProvider.swift in Sources */,
+				3B1A88C349AA2C9A19B3E4A5 /* InkyduBackendClient.swift in Sources */,
+				12A8BF336F8E6759575B3B89 /* ElevenLabsConversationProvider.swift in Sources */,
+				A2E3B70D615C40F5E5E385CE /* AudioConversationCoordinator.swift in Sources */,
+				CDFA64EE63DB51A54A30739F /* InkyduDemoConfiguration.swift in Sources */,
+				165F170BFF7D83F3E2D20B89 /* ElevenLabsConnectionMode.swift in Sources */,
+				30F1010093019CA7E7790986 /* WordTiming.swift in Sources */,
+				272CCD0882EE42559BCA38C1 /* ReadAlongTextView.swift in Sources */,
+				BFDAEBAC2F98319700DB80CA /* StoryModels.swift in Sources */,
+				BF9144BC2F9598DD00703A7A /* NarrationManager.swift in Sources */,
+				DF162DA7AD6C6841CA2F9D43 /* StoryCatalog.swift in Sources */,
+				543110D48DEDA1D30A5EED92 /* ChildTurnPolicy.swift in Sources */,
+				22FF24ACBCEBCAB04AB477DA /* AskInkyduButtonPresentation.swift in Sources */,
+				1CA24B58B8936F0088F53F6D /* StorySoFarContextBuilder.swift in Sources */,
+				106984685DD0CC631D6195CC /* NetworkMonitor.swift in Sources */,
+				69F403958257FB57A1CDF059 /* Haptics.swift in Sources */,
+				53FC21E83FA31B65A7598E54 /* AudioHardwareController.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		1E9A7CA2B1AA1118A4B2B67C /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				CEF7BCBE1403D2A8F4CBA851 /* FakeLiveConversationProvider.swift in Sources */,
+				FE92D29DAE17C86C5FCE0A5A /* AudioConversationCoordinatorTests.swift in Sources */,
+				C56F8A90AA600352CF8F7D99 /* DemoConfigurationTests.swift in Sources */,
+				04CF962A53DEA0DC9BD8900F /* StoryConversationContextTests.swift in Sources */,
+				F4D6AC8BD3609DAEB1D21B39 /* NoAppleSpeechRecognitionTests.swift in Sources */,
+				94675F6491C3B73363225EE4 /* StorySoFarContextBuilderTests.swift in Sources */,
+				0DABB00ECE36FADE817380CD /* AskInkyduButtonPresentationTests.swift in Sources */,
+				7D25B244DA4E454407DB7824 /* TestSupport.swift in Sources */,
+				104AD50B3945D1EEFA650389 /* NonInteractionPageTests.swift in Sources */,
+				34797EA5756CE16D2EC1D966 /* ListeningReadinessTests.swift in Sources */,
+				14AF1C23A978D1B5D69623F9 /* NoSpeechHandlingTests.swift in Sources */,
+				D5C83B1A482A1EFC82A5724E /* StoryQuestionDuringComprehensionTests.swift in Sources */,
+				9879C5D7B51103A58125455A /* FallbackChoiceTests.swift in Sources */,
+				53AD44E0C9A9359CB9EC1D94 /* AskInkyduTests.swift in Sources */,
+				B5EA2EFAB67C94C8B797A33A /* ReadAlongCoverageTests.swift in Sources */,
+				654D1242A5AFFD0C5CDA6735 /* AudioModeAndOfflineTests.swift in Sources */,
+				A59C37AAF7788CC9DB8EFBEC /* AudioSessionHandoffTests.swift in Sources */,
+				14132002C76E13DBBD4CAD97 /* FakeAudioHardwareController.swift in Sources */,
+				EE01A1000D04AB597B8879F7 /* LiveKitAudioLifecycleTests.swift in Sources */,
+				BF1F993D0BFFC8B2097D465C /* SarahVoiceCoverageTests.swift in Sources */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		F807133AD46DE8D6AD472128 /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = BF9144482F9566F300703A7A /* Inkydu */;
+			targetProxy = 3D3FF433DA00A6BF0346E752 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		BF9144522F9566F500703A7A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"DEBUG=1",
+					"$(inherited)",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = "DEBUG $(inherited)";
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+			};
+			name = Debug;
+		};
+		BF9144532F9566F500703A7A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				ASSETCATALOG_COMPILER_GENERATE_SWIFT_ASSET_SYMBOL_EXTENSIONS = YES;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++20";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = YES;
+				GCC_C_LANGUAGE_STANDARD = gnu17;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 17.0;
+				LOCALIZATION_PREFERS_STRING_CATALOGS = YES;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				VALIDATE_PRODUCT = YES;
+			};
+			name = Release;
+		};
+		BF9144552F9566F500703A7A /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = TEAMID_TBD;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Inkydu/Info.plist;
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "This app connects to Inkydu's storytelling service so the child can talk with Inkydu.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "This app uses the microphone so the child can talk with Inkydu.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.inkydu.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Debug;
+		};
+		BF9144562F9566F500703A7A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
+				CLANG_ENABLE_MODULES = YES;
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = TEAMID_TBD;
+				ENABLE_PREVIEWS = YES;
+				GENERATE_INFOPLIST_FILE = YES;
+				INFOPLIST_FILE = Inkydu/Info.plist;
+				INFOPLIST_KEY_NSLocalNetworkUsageDescription = "This app connects to Inkydu's storytelling service so the child can talk with Inkydu.";
+				INFOPLIST_KEY_NSMicrophoneUsageDescription = "This app uses the microphone so the child can talk with Inkydu.";
+				INFOPLIST_KEY_UIApplicationSceneManifest_Generation = YES;
+				INFOPLIST_KEY_UIApplicationSupportsIndirectInputEvents = YES;
+				INFOPLIST_KEY_UILaunchScreen_Generation = YES;
+				INFOPLIST_KEY_UIRequiresFullScreen = YES;
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPad = "UIInterfaceOrientationPortrait UIInterfaceOrientationPortraitUpsideDown UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				INFOPLIST_KEY_UISupportedInterfaceOrientations_iPhone = "UIInterfaceOrientationPortrait UIInterfaceOrientationLandscapeLeft UIInterfaceOrientationLandscapeRight";
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.inkydu.app;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				STRING_CATALOG_GENERATE_SYMBOLS = YES;
+				SWIFT_APPROACHABLE_CONCURRENCY = YES;
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = YES;
+				SWIFT_UPCOMING_FEATURE_MEMBER_IMPORT_VISIBILITY = YES;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+			};
+			name = Release;
+		};
+		461A7D5C52380EF29B081023 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = TEAMID_TBD;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.inkydu.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Inkydu.app/Inkydu";
+			};
+			name = Debug;
+		};
+		FCCFD29F145475C1EC767EB3 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				DEVELOPMENT_TEAM = TEAMID_TBD;
+				GENERATE_INFOPLIST_FILE = YES;
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.inkydu.app.tests;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SWIFT_DEFAULT_ACTOR_ISOLATION = MainActor;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_VERSION = 5.0;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/Inkydu.app/Inkydu";
+			};
+			name = Release;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		BF9144442F9566F300703A7A /* Build configuration list for PBXProject "Inkydu" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BF9144522F9566F500703A7A /* Debug */,
+				BF9144532F9566F500703A7A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		BF9144542F9566F500703A7A /* Build configuration list for PBXNativeTarget "Inkydu" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				BF9144552F9566F500703A7A /* Debug */,
+				BF9144562F9566F500703A7A /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+		8507BF079E1B35C42EDE9F4F /* Build configuration list for PBXNativeTarget "InkyduTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				461A7D5C52380EF29B081023 /* Debug */,
+				FCCFD29F145475C1EC767EB3 /* Release */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Release;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCLocalSwiftPackageReference section */
+		ED40B2318741703C29B2056A /* XCLocalSwiftPackageReference "InkyduEngine" */ = {
+			isa = XCLocalSwiftPackageReference;
+			relativePath = InkyduEngine;
+		};
+/* End XCLocalSwiftPackageReference section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		BDF0EF8C1391C1F39BE66EC0 /* XCRemoteSwiftPackageReference "elevenlabs-swift-sdk" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/elevenlabs/elevenlabs-swift-sdk.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.2.2;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		30F0D0F5017632006FD40047 /* InkyduEngine */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = InkyduEngine;
+		};
+		BE181458B4BB24231F30437E /* ElevenLabs */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = BDF0EF8C1391C1F39BE66EC0 /* XCRemoteSwiftPackageReference "elevenlabs-swift-sdk" */;
+			productName = ElevenLabs;
+		};
+		C4684856D562A1F4EFEC96F8 /* LiveKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			productName = LiveKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = BF9144412F9566F300703A7A /* Project object */;
+}

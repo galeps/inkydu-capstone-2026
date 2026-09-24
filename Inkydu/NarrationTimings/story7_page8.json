@@ -1,0 +1,137 @@
+[
+  {
+    "word": "He",
+    "start": 0.079,
+    "end": 0.239
+  },
+  {
+    "word": "hippity",
+    "start": 0.259,
+    "end": 0.579
+  },
+  {
+    "word": "hopped",
+    "start": 0.68,
+    "end": 1.0
+  },
+  {
+    "word": "through",
+    "start": 1.019,
+    "end": 1.179
+  },
+  {
+    "word": "the",
+    "start": 1.22,
+    "end": 1.319
+  },
+  {
+    "word": "woods",
+    "start": 1.36,
+    "end": 1.579
+  },
+  {
+    "word": "until",
+    "start": 1.62,
+    "end": 1.819
+  },
+  {
+    "word": "he",
+    "start": 1.86,
+    "end": 1.959
+  },
+  {
+    "word": "found",
+    "start": 2.0,
+    "end": 2.22
+  },
+  {
+    "word": "a",
+    "start": 2.24,
+    "end": 2.319
+  },
+  {
+    "word": "silly",
+    "start": 2.359,
+    "end": 2.599
+  },
+  {
+    "word": "opossum",
+    "start": 2.7,
+    "end": 3.099
+  },
+  {
+    "word": "named",
+    "start": 3.179,
+    "end": 3.459
+  },
+  {
+    "word": "Ned.",
+    "start": 3.639,
+    "end": 3.98
+  },
+  {
+    "word": "And",
+    "start": 4.539,
+    "end": 4.639
+  },
+  {
+    "word": "wouldn't",
+    "start": 4.719,
+    "end": 4.94
+  },
+  {
+    "word": "you",
+    "start": 5.0,
+    "end": 5.079
+  },
+  {
+    "word": "believe",
+    "start": 5.119,
+    "end": 5.4
+  },
+  {
+    "word": "it?",
+    "start": 5.46,
+    "end": 5.639
+  },
+  {
+    "word": "Ned",
+    "start": 6.079,
+    "end": 6.219
+  },
+  {
+    "word": "was",
+    "start": 6.279,
+    "end": 6.399
+  },
+  {
+    "word": "strumming",
+    "start": 6.42,
+    "end": 6.759
+  },
+  {
+    "word": "an",
+    "start": 6.779,
+    "end": 6.899
+  },
+  {
+    "word": "instrument",
+    "start": 6.96,
+    "end": 7.44
+  },
+  {
+    "word": "just",
+    "start": 7.5,
+    "end": 7.659
+  },
+  {
+    "word": "like",
+    "start": 7.699,
+    "end": 7.819
+  },
+  {
+    "word": "Jeb!",
+    "start": 7.98,
+    "end": 8.42
+  }
+]

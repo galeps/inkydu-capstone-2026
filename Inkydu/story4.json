@@ -1,0 +1,134 @@
+{
+  "pages": [
+    {
+      "page_id": "1",
+      "narration": "The Three Little Pigs: A Tale of Three Brothers and Three Very Different Houses.",
+      "imageName": "story4_page1"
+    },
+    {
+      "page_id": "2",
+      "narration": "Once three little pig brothers set off to build their own houses. The first little pig was in a hurry to go play, so he built his house out of straw, quick as can be.",
+      "imageName": "story4_page2",
+      "interaction": {
+        "prompt": "What did the first little pig build his house from?",
+        "expectedAnswer": "straw",
+        "answerAliases": ["hay", "straw house"],
+        "choices": ["straw", "bricks"],
+        "hint": "It's light, golden, and bendy.",
+        "answerReveal": "He built his house from straw.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "3",
+      "narration": "The second little pig wanted to play too, so he built his house a little sturdier, out of sticks, and finished it by lunchtime.",
+      "imageName": "story4_page3"
+    },
+    {
+      "page_id": "4",
+      "narration": "The third little pig took his time and worked hard all week, stacking heavy bricks one by one until his house was strong and sturdy.",
+      "imageName": "story4_page4",
+      "interaction": {
+        "prompt": "What did the third little pig build his house from?",
+        "expectedAnswer": "bricks",
+        "answerAliases": ["brick", "brick house"],
+        "choices": ["bricks", "leaves"],
+        "hint": "They're heavy, red, and strong.",
+        "answerReveal": "He built his house from bricks.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "5",
+      "narration": "One day a hungry wolf came along and knocked on the straw house door. \"Little pig, little pig, let me in,\" he called. \"Not by the hair on my chinny chin chin,\" said the first pig.",
+      "imageName": "story4_page5"
+    },
+    {
+      "page_id": "6",
+      "narration": "So the wolf huffed and puffed and blew the straw house right down! The first little pig went running as fast as he could to his brother's stick house.",
+      "imageName": "story4_page6",
+      "interaction": {
+        "prompt": "What happened to the straw house?",
+        "expectedAnswer": "it blew down",
+        "answerAliases": ["it fell down", "the wolf blew it down", "it got blown down"],
+        "choices": ["it blew down", "it turned purple"],
+        "hint": "The wolf huffed and puffed.",
+        "answerReveal": "The wolf huffed and puffed and blew the straw house down.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "7",
+      "narration": "The wolf followed and huffed and puffed at the stick house too, and down it went! Both little pigs scampered off together to their brother's brick house as fast as their trotters could carry them.",
+      "imageName": "story4_page7",
+      "interaction": {
+        "prompt": "Where did the two little pigs run to?",
+        "expectedAnswer": "the brick house",
+        "answerAliases": ["their brother's house", "the brick house of their brother", "brick house"],
+        "choices": ["the brick house", "the lake"],
+        "hint": "It's the strongest house of the three.",
+        "answerReveal": "They ran to their brother's brick house.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "8",
+      "narration": "The wolf huffed and puffed at the brick house with all his might. But the bricks were much too strong, and the house did not budge even a little bit.",
+      "imageName": "story4_page8"
+    },
+    {
+      "page_id": "9",
+      "narration": "The wolf thought he was very clever and decided to climb down the chimney instead. But the third little pig had a big pot of warm vegetable soup bubbling in the fireplace below.",
+      "imageName": "story4_page9",
+      "interaction": {
+        "prompt": "How did the wolf try to get inside the brick house?",
+        "expectedAnswer": "down the chimney",
+        "answerAliases": ["through the chimney", "the chimney", "climb down the chimney"],
+        "choices": ["down the chimney", "through the window"],
+        "hint": "It's the tall pipe on the roof.",
+        "answerReveal": "He tried to climb down the chimney.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "10",
+      "narration": "Splash! The wolf landed right in the warm soup pot, yelped in surprise, and went running out the door and all the way back to the forest, never to bother the pigs again.",
+      "imageName": "story4_page10"
+    },
+    {
+      "page_id": "11",
+      "narration": "The three little pigs cheered and hugged each other, proud that the strong brick house had kept them all safe. They decided to help each other build sturdy houses from then on.",
+      "imageName": "story4_page11",
+      "interaction": {
+        "prompt": "Which house kept all three little pigs safe?",
+        "expectedAnswer": "the brick house",
+        "answerAliases": ["brick house", "the brick one"],
+        "choices": ["the brick house", "the straw house"],
+        "hint": "It's the one that took the longest to build.",
+        "answerReveal": "The strong brick house kept them safe.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "12",
+      "narration": "From that day on, the three brothers lived together happily in the sturdy brick house, sharing warm soup on cold nights and always working together.",
+      "imageName": "story4_page12",
+      "interaction": {
+        "prompt": "What was your favorite part of the story?",
+        "expectedAnswer": null,
+        "answerAliases": [],
+        "choices": [],
+        "hint": null,
+        "answerReveal": null,
+        "allowFreeResponse": true,
+        "autoListen": true
+      }
+    }
+  ]
+}

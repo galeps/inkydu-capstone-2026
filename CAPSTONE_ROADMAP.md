@@ -1,0 +1,140 @@
+# Capstone Roadmap
+
+Welcome to Inkydu. This doc is your starting point: what the app already does, what's
+genuinely left to make it "world class" (App-Store-ready, classroom-durable, and
+pleasant to actually use), and how the work splits between the two of you.
+
+Read `CLAUDE.md` first, in full, before touching code. It's not optional background — it
+encodes hard product/safety invariants (no freeform AI text ever reaches a child, no
+child audio/text is ever persisted, a fixed teacher-move template library, specific UI
+rules) that every task below must respect. `docs/ARCHITECTURE.md`, `docs/ROADMAP.md`, and
+`docs/GAP_ANALYSIS.md` are the next three things to read — they explain *why* the code is
+shaped the way it is, including some deliberately-not-yet-fixed rough edges you'll run
+into.
+
+**Two things are missing from this copy on purpose:** the original repo's git history
+(so no one's personal information ships with it), and the provisional patent application
+document (a legal/IP call, not a code one — ask the project owner directly if you need
+the patent details for context on any task).
+
+## Current state (as of this snapshot)
+
+Done: `InkyduEngine` (the safety/classification core — pure Swift, `swift test` on any
+machine, no Xcode needed), the output-verifier/template-library architecture, the child
+UI stripped to the invariant-4 rules, GitHub Actions CI, and a TestFlight pipeline. Seven
+stories exist as flat `storyN.json` files with hardcoded interactions. A live ElevenLabs
+conversational-AI integration handles both the "Ask Inkydu" button and scheduled
+comprehension questions, with a local deterministic engine (never the AI) deciding
+correctness/grading. Read-along word-highlighting works for stories that have alignment
+data.
+
+Not done: the scene/interaction-beat FSM and "Oinky Hunt" hint mechanic (`docs/ROADMAP.md`
+P2), the story-pack architecture (P4 — right now every story is bespoke Swift/JSON, not a
+drop-in content pack), real mascot art (still AI-generated placeholders, see
+`docs/ASSET_REQUIREMENTS.md`), and asset/test-coverage cleanup (P5). There's also a real,
+currently-disabled CI test suite (see Student A, Track 1) and an audio bug history you
+should read about before touching `AudioConversationCoordinator.swift` (see
+`docs/VERIFY_REC_AUDIO_FIX.md` and the git log of that file's directory — the physical-
+device audio handoff was fixed and rebuilt multiple times; don't re-litigate it without
+re-reading what was already tried).
+
+## How to work
+
+- One branch per task, one PR per task, small and reviewable — not one branch per person
+  for the whole semester. Tag each other as reviewer.
+- `InkyduEngine` changes: verify with `swift test` (Linux or Mac, no Xcode needed).
+- `Inkydu` app-target changes: there's no local Xcode on Linux — push and let CI build,
+  or use Mac/Xcode time if either of you has it. `docs/VERIFY_REC_AUDIO_FIX.md` has the
+  physical-device acceptance checklist for anything audio-related; don't mark an
+  audio-adjacent PR "done" off a simulator build alone.
+- Anything that touches a child-facing string must go through the approved template
+  library (`InkyduEngine`'s `TemplateLibrary`) — never a literal string in the app
+  target. If a task needs new phrasing, add variants there, not in `StoryExperienceViewModel.swift`.
+- If you're not sure whether a change violates one of `CLAUDE.md`'s invariants, it
+  probably does — ask before shipping it.
+
+## Track 1 — Engine, Content Architecture & Reliability
+
+Owns: `InkyduEngine`, the FSM/story data model, CI, and test health. This track is more
+Swift-systems-flavored: state machines, data modeling, debugging a real intermittent CI
+failure.
+
+1. **Fix the disabled CI test suite.** `.github/workflows/ci.yml` has the `InkyduTests`
+   execution step commented out — it hung repeatedly in the headless CI Simulator,
+   suspected to be real `AVAudioSession`/`AVSpeechSynthesizer`/`AVAudioPlayer` engagement
+   with no real audio hardware present. The tests exist and mostly pass locally on a real
+   device/simulator; the job is to find why CI specifically hangs (a headless-simulator
+   audio quirk, a missing entitlement, something about the runner image) and re-enable the
+   step for real. This is the single most valuable trust-building task available — right
+   now nobody knows if new PRs silently break existing behavior.
+2. **Build the `SceneFSM` + Oinky Hunt hint ladder** (`docs/ROADMAP.md` P2,
+   `docs/ARCHITECTURE.md`). Replace `StoryExperienceViewModel`'s current ad hoc callback
+   chain (`playCurrentPageFromStart` → `afterNarrationFinished` → `beginListening` →
+   `handleTranscript` → `deliverTurnPlan` → `afterTurnPlan`) with explicit scene +
+   interaction-beat state, and implement the "gentle illustration highlight" animation
+   `CLAUDE.md` invariant 4 already reserves for this feature but has no implementation of
+   yet.
+3. **Build the story-pack architecture** (`docs/ROADMAP.md` P4). Right now
+   `StoryController` hardcodes a single filename assumption and every story is a flat
+   `storyN.json` plus bespoke `StoryModels.swift`/`NarrationManager` special-casing. Design
+   a real manifest format (assets + FSM data + narration) so a new story is a *content*
+   drop, not new Swift code, then migrate one existing story to prove it. "The Bunnyfield
+   and McFluff Feud" (`docs/BunnyfieldandMcFluff.pdf`, matching the BF01–BF12 scene schema
+   already described in `docs/Inkydu_Overview.md`) is the intended first migration target
+   and isn't in the app as a playable story yet at all.
+4. **Expand `InkyduEngine` test coverage** as the FSM and story-pack work land — the
+   engine currently only proves the original invariant-1 exhaustive sweep; it should also
+   cover FSM transitions and story-pack loading.
+5. **Template library variant breadth.** `CLAUDE.md` invariant 1 wants *many* phrasing
+   variants per `(TeacherMoveID, scene, beat)` so repeat playthroughs don't sound canned —
+   audit `TemplateLibrary`'s current variant counts and fill in thin spots.
+
+## Track 2 — Content, Polish & Store Readiness
+
+Owns: assets, accessibility, App Store submission, and the parts of the experience a
+parent/teacher/reviewer actually sees and judges. This track is more
+product-and-craft-flavored: less state-machine design, more "does this feel finished."
+
+1. **Real mascot art.** Every mascot/mouth-frame/launch/app-icon asset is currently an
+   AI-generated placeholder — one pair of mouth-frame files is literally still named for
+   the tool that generated it (see `docs/ASSET_REQUIREMENTS.md`, which also specifies
+   exact size/format/transparency requirements for each derived asset so the eventual swap
+   stays mechanical). Either commission/produce real vector art matching
+   `docs/inkydu_character_reference.jpg`'s character, or at minimum replace the
+   obviously-placeholder filenames and tighten the art direction.
+2. **Extend read-along to every story.** Only some stories currently have word-timing
+   alignment data (`Inkydu/NarrationTimings/`); the rest fall back to plain text. Generate
+   alignment for the remaining stories (`scripts/generate_narration_alignments.py` already
+   exists — check whether it needs adjustting for new stories or new voice lines) so
+   read-along is consistent everywhere.
+3. **Asset compression** (`docs/ROADMAP.md` P5). Story page images are currently
+   ~1.4–1.9 MB each — fine for one story, not for seven, and the baseline hardware
+   (iPhone 11 / iPad 7th gen) is memory-constrained. Establish a real target size and
+   compression pipeline without visibly degrading the illustrations.
+4. **App Store submission readiness.** This app is COPPA-relevant and targets Apple's Kids
+   Category, which Apple reviews unusually strictly: no behavioral advertising, no
+   third-party analytics/tracking SDKs, a compliant privacy nutrition label, and (for iOS
+   17+) `PrivacyInfo.xcprivacy` manifests for any SDK that touches Apple's
+   "required-reason" APIs — check whether the ElevenLabs/LiveKit SDKs need one. Also
+   needed: real App Store screenshots/preview (on the actual full-bleed landscape UI, not
+   a generic template), and a listing description that matches what the app actually does.
+5. **Physical-hardware verification across the real baseline.** Everything so far has
+   mostly been verified on newer devices (iPhone 12/13). `CLAUDE.md` states the target
+   baseline is iPhone 11 / iPad 7th gen — get time on hardware at or below that line and
+   verify performance, especially audio handoff (`docs/VERIFY_REC_AUDIO_FIX.md`) and asset
+   memory pressure once Track 1's story-pack work lands more content.
+6. **Accessibility pass.** Not yet audited at all: VoiceOver behavior (the app is
+   voice-first for the child, but a sighted adult setting it up may use VoiceOver too),
+   Dynamic Type on the one permitted text control ("Ask Inkydu") and the read-along
+   caption, and reduced-motion handling for the three permitted animations.
+
+## Shared / either person
+
+- The audio-session bug history (`Inkydu/LiveConversation/AudioConversationCoordinator.swift`,
+  `docs/VERIFY_REC_AUDIO_FIX.md`) went through several rounds before landing on a
+  deterministic, manually-owned `AVAudioSession` lifecycle. If either of you touches this
+  file, re-read that doc and the file's own doc comments before changing the ownership
+  model again.
+- Whoever finishes their track's first item first should help review the other's PRs —
+  two sets of eyes on anything touching `StoryExperienceViewModel.swift` or the audio
+  coordinator specifically, since both tracks eventually touch them.

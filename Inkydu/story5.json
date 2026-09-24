@@ -1,0 +1,134 @@
+{
+  "pages": [
+    {
+      "page_id": "1",
+      "narration": "The Tortoise and the Hare: A Tale of a Big Race Between a Slow Friend and a Fast Friend.",
+      "imageName": "story5_page1"
+    },
+    {
+      "page_id": "2",
+      "narration": "In a sunny meadow lived a speedy hare who loved to boast about how fast he could run, and a calm tortoise who never seemed to be in a hurry at all.",
+      "imageName": "story5_page2",
+      "interaction": {
+        "prompt": "Who loved to boast about being fast?",
+        "expectedAnswer": "the hare",
+        "answerAliases": ["hare", "the rabbit"],
+        "choices": ["the hare", "the tortoise"],
+        "hint": "He has long ears and hops very fast.",
+        "answerReveal": "The hare loved to boast about being fast.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "3",
+      "narration": "One day the hare teased the tortoise about being so slow. The tortoise smiled calmly and said, \"Let's have a race and see who reaches the big oak tree first.\"",
+      "imageName": "story5_page3"
+    },
+    {
+      "page_id": "4",
+      "narration": "All the animals gathered to watch. The fox waved a leaf to start the race, and off they went, the hare zooming ahead in a blur and the tortoise plodding along steadily.",
+      "imageName": "story5_page4",
+      "interaction": {
+        "prompt": "Where was the race finish line?",
+        "expectedAnswer": "the big oak tree",
+        "answerAliases": ["the oak tree", "oak tree", "the tree"],
+        "choices": ["the big oak tree", "the pond"],
+        "hint": "It's a tall tree with lots of leaves.",
+        "answerReveal": "The race finished at the big oak tree.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "5",
+      "narration": "The hare raced far ahead and looked back to see the tortoise just a tiny dot in the distance. \"I have plenty of time,\" he thought, and decided to rest under a shady tree.",
+      "imageName": "story5_page5"
+    },
+    {
+      "page_id": "6",
+      "narration": "The hare stretched out in the cool grass, feeling very sleepy after running so fast. Before he knew it, his eyes closed and he drifted off into a nap.",
+      "imageName": "story5_page6",
+      "interaction": {
+        "prompt": "What did the hare do under the shady tree?",
+        "expectedAnswer": "he fell asleep",
+        "answerAliases": ["took a nap", "he napped", "fell asleep", "went to sleep"],
+        "choices": ["he fell asleep", "he ate lunch"],
+        "hint": "His eyes closed and he started dreaming.",
+        "answerReveal": "The hare fell asleep for a nap.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "7",
+      "narration": "Meanwhile, the tortoise kept walking, slow and steady, one careful step after another, never stopping to rest even for a moment.",
+      "imageName": "story5_page7"
+    },
+    {
+      "page_id": "8",
+      "narration": "The tortoise plodded right past the sleeping hare without making a sound, getting closer and closer to the big oak tree with every steady step.",
+      "imageName": "story5_page8",
+      "interaction": {
+        "prompt": "How did the tortoise move during the whole race?",
+        "expectedAnswer": "slow and steady",
+        "answerAliases": ["slowly", "steady", "slow but steady"],
+        "choices": ["slow and steady", "hopping backward"],
+        "hint": "He never stopped, even for a little rest.",
+        "answerReveal": "The tortoise moved slow and steady the whole way.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "9",
+      "narration": "The hare finally woke with a start, stretched, and remembered the race! He dashed off as fast as his legs could carry him, but it was almost too late.",
+      "imageName": "story5_page9"
+    },
+    {
+      "page_id": "10",
+      "narration": "Just as the hare came racing into view, the tortoise stepped up and touched the big oak tree first. All the animals cheered for the steady tortoise's surprising win.",
+      "imageName": "story5_page10",
+      "interaction": {
+        "prompt": "Who reached the oak tree first?",
+        "expectedAnswer": "the tortoise",
+        "answerAliases": ["tortoise", "the turtle"],
+        "choices": ["the tortoise", "the hare"],
+        "hint": "He was slow, but he never stopped moving.",
+        "answerReveal": "The tortoise reached the oak tree first.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "11",
+      "narration": "The hare laughed at himself and congratulated the tortoise with a warm hug. \"Slow and steady really can win the race,\" he said, and the two became the best of friends.",
+      "imageName": "story5_page11",
+      "interaction": {
+        "prompt": "What did the hare learn from the race?",
+        "expectedAnswer": "slow and steady wins the race",
+        "answerAliases": ["slow and steady", "keep going", "never give up", "don't stop"],
+        "choices": ["slow and steady wins", "fast is always best"],
+        "hint": "It's about never stopping, even when you're slow.",
+        "answerReveal": "He learned that slow and steady wins the race.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "12",
+      "narration": "From that day on, the hare and the tortoise raced together just for fun, and cheered each other on every single time.",
+      "imageName": "story5_page12",
+      "interaction": {
+        "prompt": "What was your favorite part of the story?",
+        "expectedAnswer": null,
+        "answerAliases": [],
+        "choices": [],
+        "hint": null,
+        "answerReveal": null,
+        "allowFreeResponse": true,
+        "autoListen": true
+      }
+    }
+  ]
+}

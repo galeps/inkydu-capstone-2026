@@ -1,0 +1,82 @@
+[
+  {
+    "word": "Higher",
+    "start": 0.079,
+    "end": 0.479
+  },
+  {
+    "word": "and",
+    "start": 0.539,
+    "end": 0.68
+  },
+  {
+    "word": "higher",
+    "start": 0.759,
+    "end": 1.019
+  },
+  {
+    "word": "Billy",
+    "start": 1.159,
+    "end": 1.379
+  },
+  {
+    "word": "Bob",
+    "start": 1.459,
+    "end": 1.759
+  },
+  {
+    "word": "climbed,",
+    "start": 1.819,
+    "end": 2.24
+  },
+  {
+    "word": "chasing",
+    "start": 2.619,
+    "end": 2.939
+  },
+  {
+    "word": "the",
+    "start": 2.98,
+    "end": 3.019
+  },
+  {
+    "word": "glow",
+    "start": 3.079,
+    "end": 3.279
+  },
+  {
+    "word": "of",
+    "start": 3.299,
+    "end": 3.399
+  },
+  {
+    "word": "a",
+    "start": 3.5,
+    "end": 3.519
+  },
+  {
+    "word": "fire",
+    "start": 3.539,
+    "end": 3.879
+  },
+  {
+    "word": "over",
+    "start": 3.939,
+    "end": 4.059
+  },
+  {
+    "word": "the",
+    "start": 4.099,
+    "end": 4.179
+  },
+  {
+    "word": "next",
+    "start": 4.239,
+    "end": 4.44
+  },
+  {
+    "word": "ridge.",
+    "start": 4.519,
+    "end": 4.9
+  }
+]

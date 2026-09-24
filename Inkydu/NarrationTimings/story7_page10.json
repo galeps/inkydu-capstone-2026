@@ -1,0 +1,47 @@
+[
+  {
+    "word": "He",
+    "start": 0.079,
+    "end": 0.219
+  },
+  {
+    "word": "hippity",
+    "start": 0.259,
+    "end": 0.539
+  },
+  {
+    "word": "hopped",
+    "start": 0.639,
+    "end": 0.919
+  },
+  {
+    "word": "searching",
+    "start": 0.979,
+    "end": 1.379
+  },
+  {
+    "word": "for",
+    "start": 1.459,
+    "end": 1.559
+  },
+  {
+    "word": "the",
+    "start": 1.599,
+    "end": 1.74
+  },
+  {
+    "word": "rake-ity",
+    "start": 1.759,
+    "end": 2.119
+  },
+  {
+    "word": "rake",
+    "start": 2.24,
+    "end": 2.48
+  },
+  {
+    "word": "tune...",
+    "start": 2.519,
+    "end": 2.899
+  }
+]

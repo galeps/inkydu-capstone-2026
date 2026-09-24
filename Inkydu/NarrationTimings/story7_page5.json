@@ -1,0 +1,67 @@
+[
+  {
+    "word": "There",
+    "start": 0.099,
+    "end": 0.219
+  },
+  {
+    "word": "he",
+    "start": 0.28,
+    "end": 0.419
+  },
+  {
+    "word": "was,",
+    "start": 0.459,
+    "end": 0.799
+  },
+  {
+    "word": "wearing",
+    "start": 0.879,
+    "end": 1.199
+  },
+  {
+    "word": "his",
+    "start": 1.24,
+    "end": 1.439
+  },
+  {
+    "word": "favorite",
+    "start": 1.48,
+    "end": 1.799
+  },
+  {
+    "word": "old",
+    "start": 1.879,
+    "end": 2.019
+  },
+  {
+    "word": "hat,",
+    "start": 2.079,
+    "end": 2.379
+  },
+  {
+    "word": "strumming",
+    "start": 2.779,
+    "end": 3.139
+  },
+  {
+    "word": "away",
+    "start": 3.22,
+    "end": 3.399
+  },
+  {
+    "word": "in",
+    "start": 3.439,
+    "end": 3.519
+  },
+  {
+    "word": "the",
+    "start": 3.539,
+    "end": 3.619
+  },
+  {
+    "word": "moonlight.",
+    "start": 3.659,
+    "end": 4.119
+  }
+]

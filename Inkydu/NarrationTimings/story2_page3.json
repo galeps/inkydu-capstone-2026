@@ -1,0 +1,167 @@
+[
+  {
+    "word": "The",
+    "start": 0.079,
+    "end": 0.179
+  },
+  {
+    "word": "door",
+    "start": 0.219,
+    "end": 0.399
+  },
+  {
+    "word": "was",
+    "start": 0.459,
+    "end": 0.599
+  },
+  {
+    "word": "open,",
+    "start": 0.659,
+    "end": 0.979
+  },
+  {
+    "word": "so",
+    "start": 1.419,
+    "end": 1.62
+  },
+  {
+    "word": "Goldilocks",
+    "start": 1.679,
+    "end": 2.299
+  },
+  {
+    "word": "peeked",
+    "start": 2.319,
+    "end": 2.559
+  },
+  {
+    "word": "inside.",
+    "start": 2.619,
+    "end": 3.199
+  },
+  {
+    "word": "Nobody",
+    "start": 3.819,
+    "end": 4.139
+  },
+  {
+    "word": "answered",
+    "start": 4.239,
+    "end": 4.619
+  },
+  {
+    "word": "when",
+    "start": 4.659,
+    "end": 4.779
+  },
+  {
+    "word": "she",
+    "start": 4.839,
+    "end": 4.98
+  },
+  {
+    "word": "knocked,",
+    "start": 5.019,
+    "end": 5.44
+  },
+  {
+    "word": "so",
+    "start": 5.659,
+    "end": 5.859
+  },
+  {
+    "word": "in",
+    "start": 6.0,
+    "end": 6.159
+  },
+  {
+    "word": "she",
+    "start": 6.239,
+    "end": 6.359
+  },
+  {
+    "word": "went.",
+    "start": 6.44,
+    "end": 6.779
+  },
+  {
+    "word": "On",
+    "start": 7.259,
+    "end": 7.319
+  },
+  {
+    "word": "the",
+    "start": 7.359,
+    "end": 7.44
+  },
+  {
+    "word": "table",
+    "start": 7.48,
+    "end": 7.819
+  },
+  {
+    "word": "sat",
+    "start": 7.94,
+    "end": 8.199
+  },
+  {
+    "word": "three",
+    "start": 8.26,
+    "end": 8.479
+  },
+  {
+    "word": "bowls",
+    "start": 8.599,
+    "end": 8.84
+  },
+  {
+    "word": "of",
+    "start": 8.899,
+    "end": 9.0
+  },
+  {
+    "word": "porridge,",
+    "start": 9.079,
+    "end": 9.579
+  },
+  {
+    "word": "one",
+    "start": 9.96,
+    "end": 10.119
+  },
+  {
+    "word": "big,",
+    "start": 10.219,
+    "end": 10.479
+  },
+  {
+    "word": "one",
+    "start": 10.779,
+    "end": 10.88
+  },
+  {
+    "word": "medium,",
+    "start": 10.979,
+    "end": 11.399
+  },
+  {
+    "word": "and",
+    "start": 11.699,
+    "end": 11.8
+  },
+  {
+    "word": "one",
+    "start": 11.899,
+    "end": 12.059
+  },
+  {
+    "word": "very",
+    "start": 12.159,
+    "end": 12.359
+  },
+  {
+    "word": "small.",
+    "start": 12.479,
+    "end": 12.92
+  }
+]

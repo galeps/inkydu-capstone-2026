@@ -1,0 +1,142 @@
+[
+  {
+    "word": "The",
+    "start": 0.079,
+    "end": 0.179
+  },
+  {
+    "word": "hare",
+    "start": 0.219,
+    "end": 0.34
+  },
+  {
+    "word": "hippity",
+    "start": 0.419,
+    "end": 0.779
+  },
+  {
+    "word": "hopped",
+    "start": 0.799,
+    "end": 1.12
+  },
+  {
+    "word": "back",
+    "start": 1.22,
+    "end": 1.399
+  },
+  {
+    "word": "down",
+    "start": 1.439,
+    "end": 1.619
+  },
+  {
+    "word": "the",
+    "start": 1.639,
+    "end": 1.719
+  },
+  {
+    "word": "holler,",
+    "start": 1.759,
+    "end": 2.18
+  },
+  {
+    "word": "until",
+    "start": 2.22,
+    "end": 2.5
+  },
+  {
+    "word": "he",
+    "start": 2.519,
+    "end": 2.659
+  },
+  {
+    "word": "reached",
+    "start": 2.74,
+    "end": 2.959
+  },
+  {
+    "word": "a",
+    "start": 3.079,
+    "end": 3.099
+  },
+  {
+    "word": "stream.",
+    "start": 3.139,
+    "end": 3.519
+  },
+  {
+    "word": "He",
+    "start": 4.099,
+    "end": 4.239
+  },
+  {
+    "word": "heard",
+    "start": 4.259,
+    "end": 4.42
+  },
+  {
+    "word": "an",
+    "start": 4.421,
+    "end": 4.48
+  },
+  {
+    "word": "unlikely",
+    "start": 4.539,
+    "end": 5.0
+  },
+  {
+    "word": "instrument.",
+    "start": 5.059,
+    "end": 6.059
+  },
+  {
+    "word": "But",
+    "start": 6.099,
+    "end": 6.199
+  },
+  {
+    "word": "it",
+    "start": 6.219,
+    "end": 6.379
+  },
+  {
+    "word": "wasn't",
+    "start": 6.399,
+    "end": 6.679
+  },
+  {
+    "word": "an",
+    "start": 6.699,
+    "end": 6.759
+  },
+  {
+    "word": "instrument,",
+    "start": 6.819,
+    "end": 7.239
+  },
+  {
+    "word": "or",
+    "start": 7.359,
+    "end": 7.48
+  },
+  {
+    "word": "so",
+    "start": 7.519,
+    "end": 7.619
+  },
+  {
+    "word": "it",
+    "start": 7.639,
+    "end": 7.739
+  },
+  {
+    "word": "would",
+    "start": 7.74,
+    "end": 7.939
+  },
+  {
+    "word": "seem...",
+    "start": 7.98,
+    "end": 8.38
+  }
+]

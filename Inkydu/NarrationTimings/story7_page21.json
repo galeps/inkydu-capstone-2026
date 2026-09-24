@@ -1,0 +1,57 @@
+[
+  {
+    "word": "Billy",
+    "start": 0.079,
+    "end": 0.379
+  },
+  {
+    "word": "Bob",
+    "start": 0.419,
+    "end": 0.699
+  },
+  {
+    "word": "hippity",
+    "start": 0.719,
+    "end": 1.179
+  },
+  {
+    "word": "hopped",
+    "start": 1.199,
+    "end": 1.559
+  },
+  {
+    "word": "and",
+    "start": 1.62,
+    "end": 1.799
+  },
+  {
+    "word": "hopped",
+    "start": 1.899,
+    "end": 2.099
+  },
+  {
+    "word": "until",
+    "start": 2.22,
+    "end": 2.359
+  },
+  {
+    "word": "he",
+    "start": 2.379,
+    "end": 2.5
+  },
+  {
+    "word": "reached",
+    "start": 2.519,
+    "end": 2.779
+  },
+  {
+    "word": "the",
+    "start": 2.78,
+    "end": 2.859
+  },
+  {
+    "word": "mountaintop.",
+    "start": 2.879,
+    "end": 3.439
+  }
+]

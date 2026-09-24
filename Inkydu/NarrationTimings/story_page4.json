@@ -1,0 +1,162 @@
+[
+  {
+    "word": "Billy",
+    "start": 0.079,
+    "end": 0.299
+  },
+  {
+    "word": "Bob",
+    "start": 0.379,
+    "end": 0.62
+  },
+  {
+    "word": "said,",
+    "start": 0.659,
+    "end": 0.859
+  },
+  {
+    "word": "let",
+    "start": 1.259,
+    "end": 1.379
+  },
+  {
+    "word": "us",
+    "start": 1.419,
+    "end": 1.62
+  },
+  {
+    "word": "not",
+    "start": 1.679,
+    "end": 1.86
+  },
+  {
+    "word": "fight.",
+    "start": 2.0,
+    "end": 2.319
+  },
+  {
+    "word": "Let's",
+    "start": 2.579,
+    "end": 2.839
+  },
+  {
+    "word": "talk",
+    "start": 2.859,
+    "end": 3.039
+  },
+  {
+    "word": "with",
+    "start": 3.079,
+    "end": 3.199
+  },
+  {
+    "word": "them",
+    "start": 3.24,
+    "end": 3.46
+  },
+  {
+    "word": "and",
+    "start": 3.519,
+    "end": 3.659
+  },
+  {
+    "word": "set",
+    "start": 3.699,
+    "end": 3.879
+  },
+  {
+    "word": "things",
+    "start": 3.88,
+    "end": 4.159
+  },
+  {
+    "word": "right.",
+    "start": 4.239,
+    "end": 4.539
+  },
+  {
+    "word": "His",
+    "start": 5.079,
+    "end": 5.239
+  },
+  {
+    "word": "Bunnyfield",
+    "start": 5.279,
+    "end": 5.779
+  },
+  {
+    "word": "cousins",
+    "start": 5.839,
+    "end": 6.259
+  },
+  {
+    "word": "were",
+    "start": 6.319,
+    "end": 6.519
+  },
+  {
+    "word": "still",
+    "start": 6.559,
+    "end": 6.919
+  },
+  {
+    "word": "in",
+    "start": 6.94,
+    "end": 7.019
+  },
+  {
+    "word": "a",
+    "start": 7.079,
+    "end": 7.179
+  },
+  {
+    "word": "tizzy.",
+    "start": 7.239,
+    "end": 7.679
+  },
+  {
+    "word": "They",
+    "start": 8.119,
+    "end": 8.22
+  },
+  {
+    "word": "were",
+    "start": 8.26,
+    "end": 8.42
+  },
+  {
+    "word": "shouting",
+    "start": 8.479,
+    "end": 8.84
+  },
+  {
+    "word": "and",
+    "start": 8.88,
+    "end": 9.06
+  },
+  {
+    "word": "pouting",
+    "start": 9.079,
+    "end": 9.439
+  },
+  {
+    "word": "until",
+    "start": 9.5,
+    "end": 9.759
+  },
+  {
+    "word": "some",
+    "start": 9.819,
+    "end": 9.979
+  },
+  {
+    "word": "went",
+    "start": 10.039,
+    "end": 10.199
+  },
+  {
+    "word": "dizzy.",
+    "start": 10.239,
+    "end": 10.619
+  }
+]

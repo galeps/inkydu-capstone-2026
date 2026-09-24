@@ -1,0 +1,221 @@
+{
+  "characters": ["Billy Bob", "Jeb the bear", "Ned the opossum", "Ray the raccoon", "Maggie Mae the otter", "Bucky the squirrel", "Darlene the deer"],
+  "vocabulary": ["banjo", "mandolin", "washboard", "fiddle", "mountain dulcimer", "hoedown"],
+  "pages": [
+    {
+      "page_id": "1",
+      "narration": "It's Mountain Music to My Ears: The Story of Billy Bob and the Appalachian Jamboree.",
+      "imageName": "story7_page1"
+    },
+    {
+      "page_id": "2",
+      "narration": "Young Billy Bob was an Appalachian hare who hippity hopped without a care, although he sometimes stopped to breathe the fresh mountain air!",
+      "imageName": "story7_page2"
+    },
+    {
+      "page_id": "3",
+      "narration": "One evening, Billy Bob heard a strumming. Strum, strum, strum. It sounded like a fine tune. So he followed the sound through the holler, under the bright moon. Until, he found...",
+      "imageName": "story7_page3",
+      "interaction": {
+        "prompt": "What sound did Billy Bob hear first?",
+        "expectedAnswer": "a strumming",
+        "answerAliases": ["strumming", "strum strum strum", "a strum"],
+        "choices": ["a strumming", "a splashing"],
+        "hint": "It sounded like strum, strum, strum.",
+        "answerReveal": "He heard a strumming sound.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "4",
+      "narration": "A big black bear!",
+      "imageName": "story7_page4"
+    },
+    {
+      "page_id": "5",
+      "narration": "There he was, wearing his favorite old hat, strumming away in the moonlight.",
+      "imageName": "story7_page5"
+    },
+    {
+      "page_id": "6",
+      "narration": "The black bear's name was Jeb and he wore a fine ole' hat. Jeb was strumming a tune on a banjo. \"A BANJO?\" Billy Bob asked, \"What's THAT?\" \"Well, a banjo is a round instrument,\" Jeb said, \"with five sturdy strings. You can pluck and strum it while you sing.\"",
+      "imageName": "story7_page6",
+      "interaction": {
+        "prompt": "What instrument was Jeb the bear playing?",
+        "expectedAnswer": "a banjo",
+        "answerAliases": ["banjo", "the banjo"],
+        "choices": ["a banjo", "a drum"],
+        "hint": "It's round with five sturdy strings.",
+        "answerReveal": "Jeb was playing a banjo.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "7",
+      "narration": "Jeb said the banjo came to Appalachia a long time ago, and mountain folks got to strumming and putting on musical shows. But just then Billy Bob heard a different kind of strumming, a choppy, woody, fine little tune. So he said to Jeb, \"I must go now but I'll be back soon!\"",
+      "imageName": "story7_page7"
+    },
+    {
+      "page_id": "8",
+      "narration": "He hippity hopped through the woods until he found a silly opossum named Ned. And wouldn't you believe it? Ned was strumming an instrument just like Jeb!",
+      "imageName": "story7_page8"
+    },
+    {
+      "page_id": "9",
+      "narration": "But it wasn't a BANJO. It was shorter and had many more strings. It was a MANDOLIN that Ned was playing! And its sound went tingity, twang, ting. But just then Billy Bob heard a rake-ity, rake tune. So he said to Ned, \"I must go now but I'll be back soon!\"",
+      "imageName": "story7_page9",
+      "interaction": {
+        "prompt": "What instrument was Ned the opossum playing?",
+        "expectedAnswer": "a mandolin",
+        "answerAliases": ["mandolin", "the mandolin"],
+        "choices": ["a mandolin", "a trumpet"],
+        "hint": "It looked like a banjo but was shorter with more strings.",
+        "answerReveal": "Ned was playing a mandolin.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "10",
+      "narration": "He hippity hopped searching for the rake-ity rake tune...",
+      "imageName": "story7_page10"
+    },
+    {
+      "page_id": "11",
+      "narration": "He hopped and hopped until he found...",
+      "imageName": "story7_page11"
+    },
+    {
+      "page_id": "12",
+      "narration": "Ray the Raccoon! Ray was using his sharp claws to strum but with no chords. This was because Ray was playing a simple washboard!",
+      "imageName": "story7_page12",
+      "interaction": {
+        "prompt": "What was Ray the raccoon playing?",
+        "expectedAnswer": "a washboard",
+        "answerAliases": ["washboard", "the washboard"],
+        "choices": ["a washboard", "a piano"],
+        "hint": "It's also used to scrub clothes clean.",
+        "answerReveal": "Ray was playing a washboard.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "13",
+      "narration": "A WASHBOARD has a strong, hardy frame made of wood with metal parts you can rake to make music sound good. And it also can be used to scrub your clothes nice and clean. Take a good look and see what I mean!",
+      "imageName": "story7_page13"
+    },
+    {
+      "page_id": "14",
+      "narration": "\"Here is a thimble, why don't you take a turn?\" said Ray to Billy Bob who wanted to learn.",
+      "imageName": "story7_page14"
+    },
+    {
+      "page_id": "15",
+      "narration": "But as it turned out, playing the washboard would have to wait because Billy Bob heard another sound he had to investigate. It was a clickety, clank tune. So he said to Ray, \"I must go now but I'll be back soon!\"",
+      "imageName": "story7_page15"
+    },
+    {
+      "page_id": "16",
+      "narration": "The hare hippity hopped back down the holler, until he reached a stream. He heard an unlikely instrument. But it wasn't an instrument, or so it would seem...",
+      "imageName": "story7_page16"
+    },
+    {
+      "page_id": "17",
+      "narration": "He found Maggie Mae the Otter slapping SPOONS upon her knee. Spoons as musical instruments? he thought. He was sure this couldn't be!",
+      "imageName": "story7_page17",
+      "interaction": {
+        "prompt": "What was Maggie Mae the otter using as an instrument?",
+        "expectedAnswer": "spoons",
+        "answerAliases": ["the spoons"],
+        "choices": ["spoons", "drums"],
+        "hint": "You usually use these to eat.",
+        "answerReveal": "Maggie Mae was using spoons.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "18",
+      "narration": "\"You do not use these spoons to eat. You clink and clank them to make a beat,\" said Maggie Mae with a smile so sweet.",
+      "imageName": "story7_page18"
+    },
+    {
+      "page_id": "19",
+      "narration": "But Billy Bob was looking elsewhere because he spotted a big fire burning in the air. He listened a bit to Maggie Mae's spoon tune and then said to her, \"I must go now but I'll be back soon!\"",
+      "imageName": "story7_page19"
+    },
+    {
+      "page_id": "20",
+      "narration": "Higher and higher Billy Bob climbed, chasing the glow of a fire over the next ridge.",
+      "imageName": "story7_page20"
+    },
+    {
+      "page_id": "21",
+      "narration": "Billy Bob hippity hopped and hopped until he reached the mountaintop.",
+      "imageName": "story7_page21"
+    },
+    {
+      "page_id": "22",
+      "narration": "Just then, a squirrel named Bucky ran down. He was out of breath and spinning 'round and 'round. He carried a FIDDLE which is a folksy violin. Bucky loved to play the fiddle to entertain his kin.",
+      "imageName": "story7_page22",
+      "interaction": {
+        "prompt": "What instrument did Bucky the squirrel carry?",
+        "expectedAnswer": "a fiddle",
+        "answerAliases": ["fiddle", "the fiddle", "a folksy violin", "violin"],
+        "choices": ["a fiddle", "a flute"],
+        "hint": "It's a folksy kind of violin.",
+        "answerReveal": "Bucky carried a fiddle.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "23",
+      "narration": "He said, \"Fire on the Mountain is what I call this fiery tune. I was playing so fast that I burned my cabin to ruins!\" But just then Billy Bob heard a noise, this time a sweet, old tune. So he said to Bucky, \"I must go now but I'll be back soon!\"",
+      "imageName": "story7_page23"
+    },
+    {
+      "page_id": "24",
+      "narration": "As Billy Bob turned around, he saw Darlene the Deer playing a pretty sound! \"Hey y'all, come over here,\" she said. \"I'm playing a mountain dulcimer, gather near.\"",
+      "imageName": "story7_page24",
+      "interaction": {
+        "prompt": "What instrument was Darlene the deer playing?",
+        "expectedAnswer": "a mountain dulcimer",
+        "answerAliases": ["dulcimer", "a dulcimer", "mountain dulcimer"],
+        "choices": ["a mountain dulcimer", "a tambourine"],
+        "hint": "It looks like a teardrop, a bit like a banjo.",
+        "answerReveal": "Darlene was playing a mountain dulcimer.",
+        "allowFreeResponse": false,
+        "autoListen": true
+      }
+    },
+    {
+      "page_id": "25",
+      "narration": "A MOUNTAIN DULCIMER is like a banjo but it's not as round. It looks like a teardrop and makes a bright mountain sound. By now, Billy Bob was awfully tired and knew he had to rest his head. So he hollered to his friends, \"Let's make some mountain music and have a hoedown before bed!\"",
+      "imageName": "story7_page25"
+    },
+    {
+      "page_id": "26",
+      "narration": "One by one, all of Billy Bob's new friends gathered together, ready to play.",
+      "imageName": "story7_page26"
+    },
+    {
+      "page_id": "27",
+      "narration": "And so, under the stars, Billy Bob and all his musical friends had the best hoedown the mountain had ever seen!",
+      "imageName": "story7_page27",
+      "interaction": {
+        "prompt": "What was your favorite instrument in the story?",
+        "expectedAnswer": null,
+        "answerAliases": [],
+        "choices": [],
+        "hint": null,
+        "answerReveal": null,
+        "allowFreeResponse": true,
+        "autoListen": true
+      }
+    }
+  ]
+}
