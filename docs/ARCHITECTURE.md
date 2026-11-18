@@ -1,3 +1,7 @@
+> Historical design/snapshot: see [current release readiness](RELEASE_READINESS.md) and
+> [story-pack format](STORY_PACK_FORMAT.md). Live agent answers described below have
+> been replaced by locally selected approved templates; remote audio output is disabled.
+
 # Architecture — `InkyduEngine` / `Inkydu` Split
 
 ## Why split at all
@@ -104,3 +108,15 @@ thin `StoryOrchestrator: ObservableObject` at the boundary, re-publishing engine
 changes as `@Published` properties for SwiftUI to observe — `Combine` lives only in the
 app target, never in the engine. `StoryModels.swift` and `InkyduAIModels.swift` already
 import only `Foundation`, so they don't have this problem.
+
+## Track 1 implementation update — November 18, 2026
+
+`SceneFSM` is now an event/effect reducer for the full scheduled scene flow, not just
+a hunt beat indicator. Prompt completion, answer classification results, silence,
+transport failure, timer expiry, and taps enter the reducer. It owns bounded answer
+and clarification counts, retry/reveal/choice policy, the hunt hint ladder, safe
+protocol continuation, replay, and page advancement. The app performs effects and
+reports completion using a scene/revision token; it never stores child speech in the
+scene. The old `afterTurnPlan` decision chain and separate advancement/retry/hunt
+timers have been removed. See [Track 1 completion](TRACK1_COMPLETION.md) for the
+numbered requirements and verification boundaries.

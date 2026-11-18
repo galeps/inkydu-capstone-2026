@@ -6,7 +6,7 @@ import UIKit
 /// for all three supported stories (not just Goldilocks), and Goldilocks' normal text
 /// must render as dark ink regardless of system Dark Mode.
 final class ReadAlongCoverageTests: XCTestCase {
-    func testBunnyfieldReadAlongEnabled() {
+    func testBunnyfieldReadAlongEnabled() async {
         // "story" is Bunnyfield VS McFluff (StoryCatalog.swift) — 12 pages aligned.
         for pageID in 1...12 {
             let timings = NarrationTimingLoader.load(storyID: "story", pageID: String(pageID))
@@ -15,7 +15,7 @@ final class ReadAlongCoverageTests: XCTestCase {
         }
     }
 
-    func testGoldilocksReadAlongEnabled() {
+    func testGoldilocksReadAlongEnabled() async {
         for pageID in 1...12 {
             let timings = NarrationTimingLoader.load(storyID: "story2", pageID: String(pageID))
             XCTAssertNotNil(timings, "story2 page \(pageID) is missing alignment data")
@@ -23,7 +23,7 @@ final class ReadAlongCoverageTests: XCTestCase {
         }
     }
 
-    func testMountainMusicReadAlongEnabled() {
+    func testMountainMusicReadAlongEnabled() async {
         for pageID in 1...27 {
             let timings = NarrationTimingLoader.load(storyID: "story7", pageID: String(pageID))
             XCTAssertNotNil(timings, "story7 page \(pageID) is missing alignment data")
@@ -36,7 +36,7 @@ final class ReadAlongCoverageTests: XCTestCase {
     // background). Verified by resolving the color under both trait collections and
     // confirming it does NOT adapt.
     @MainActor
-    func testGoldilocksNormalTextIsDark() {
+    func testGoldilocksNormalTextIsDark() async {
         let color = UIColor(ReadAlongTextView.inactiveWordColor)
 
         let lightResolved = color.resolvedColor(with: UITraitCollection(userInterfaceStyle: .light))

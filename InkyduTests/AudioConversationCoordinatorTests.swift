@@ -20,7 +20,7 @@ final class AudioConversationCoordinatorTests: XCTestCase {
 
     func testEnterLiveConversationTransitionsToElevenLabsMode() async throws {
         let coordinator = AudioConversationCoordinator(
-            narrationManager: NarrationManager(),
+            narrationManager: NarrationManager(playbackMode: .simulated),
             liveConversationProvider: FakeLiveConversationProvider(),
             audioHardware: FakeAudioHardwareController()
         )
@@ -33,7 +33,7 @@ final class AudioConversationCoordinatorTests: XCTestCase {
     func testEnterLocalPlaybackEndsAnyActiveConversation() async throws {
         let provider = FakeLiveConversationProvider()
         let coordinator = AudioConversationCoordinator(
-            narrationManager: NarrationManager(),
+            narrationManager: NarrationManager(playbackMode: .simulated),
             liveConversationProvider: provider,
             audioHardware: FakeAudioHardwareController()
         )
@@ -52,7 +52,7 @@ final class AudioConversationCoordinatorTests: XCTestCase {
     func testModeIsNeverBothLocalAndLiveSimultaneously() async throws {
         let provider = FakeLiveConversationProvider()
         let coordinator = AudioConversationCoordinator(
-            narrationManager: NarrationManager(),
+            narrationManager: NarrationManager(playbackMode: .simulated),
             liveConversationProvider: provider,
             audioHardware: FakeAudioHardwareController()
         )
@@ -69,7 +69,7 @@ final class AudioConversationCoordinatorTests: XCTestCase {
         let provider = FakeLiveConversationProvider()
         provider.shouldThrowOnPrepare = true
         let coordinator = AudioConversationCoordinator(
-            narrationManager: NarrationManager(),
+            narrationManager: NarrationManager(playbackMode: .simulated),
             liveConversationProvider: provider,
             audioHardware: FakeAudioHardwareController()
         )
@@ -88,7 +88,7 @@ final class AudioConversationCoordinatorTests: XCTestCase {
     func testEnterIdleEndsAnyActiveConversation() async throws {
         let provider = FakeLiveConversationProvider()
         let coordinator = AudioConversationCoordinator(
-            narrationManager: NarrationManager(),
+            narrationManager: NarrationManager(playbackMode: .simulated),
             liveConversationProvider: provider,
             audioHardware: FakeAudioHardwareController()
         )

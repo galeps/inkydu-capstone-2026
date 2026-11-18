@@ -18,35 +18,31 @@ development-time script does.
 """
 import hashlib
 import json
-import mimetypes
 import os
 import sys
 import time
 import urllib.error
 import urllib.request
 import uuid
+import argparse
+import re
+from story_content import story_packs
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 AUDIO_DIR = os.path.join(REPO_ROOT, "Inkydu", "NarrationAudio")
 OUT_DIR = os.path.join(REPO_ROOT, "Inkydu", "NarrationTimings")
 
-# The three stories in this demo release — page narration only (the text actually
-# read aloud and highlighted while a page displays), not every possible template/
-# feedback line.
-STORY_FILES = ["story.json", "story2.json", "story7.json"]
+# Discover every story pack. Only actual page narration receives word alignment.
 
 
 def audio_key(text: str) -> str:
     return hashlib.sha256(text.strip().encode("utf-8")).hexdigest()[:20]
 
 
-def collect_pages():
+def collect_pages(available_only=False):
     pages = []
-    for filename in STORY_FILES:
-        story_id = os.path.splitext(filename)[0]
-        path = os.path.join(REPO_ROOT, "Inkydu", filename)
-        with open(path) as f:
-            data = json.load(f)
+    for manifest, data in story_packs(available_only=available_only):
+        story_id = manifest["id"]
         for page in data["pages"]:
             narration = page.get("narration")
             if narration:
@@ -92,6 +88,27 @@ def align(api_key: str, audio_path: str, text: str) -> dict:
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="Report missing alignment without network calls")
+    parser.add_argument("--available-only", action="store_true", help="Only enabled story packs")
+    parser.add_argument("--force", action="store_true", help="Regenerate existing timings")
+    args = parser.parse_args()
+    pages = collect_pages(available_only=args.available_only)
+    if args.check:
+        missing = []
+        for story, page, text in pages:
+            try:
+                with open(os.path.join(OUT_DIR, f"{story}_page{page}.json")) as timing_file:
+                    words = json.load(timing_file)
+                normalize = lambda value: re.findall(r"\w+", value.casefold())
+                if normalize(" ".join(word["word"] for word in words)) != normalize(text):
+                    missing.append((story, page))
+            except (OSError, ValueError, KeyError, TypeError):
+                missing.append((story, page))
+        for story, page in missing:
+            print(f"MISSING ALIGNMENT: {story} page {page}")
+        print(f"{len(pages) - len(missing)}/{len(pages)} pages have alignment")
+        return 1 if missing else 0
     api_key = os.environ.get("ELEVENLABS_API_KEY")
     if not api_key:
         print("ELEVENLABS_API_KEY is not set", file=sys.stderr)
@@ -99,12 +116,23 @@ def main():
 
     os.makedirs(OUT_DIR, exist_ok=True)
 
-    pages = collect_pages()
     print(f"{len(pages)} pages to align", flush=True)
+    failures = 0
 
     for i, (story_id, page_id, text) in enumerate(pages):
         out_path = os.path.join(OUT_DIR, f"{story_id}_page{page_id}.json")
-        if os.path.exists(out_path):
+        fingerprint_path = out_path + ".source.json"
+        audio_path = os.path.join(AUDIO_DIR, f"{audio_key(text)}.mp3")
+        fingerprint = {
+            "text_sha256": hashlib.sha256(text.encode()).hexdigest(),
+            "audio_sha256": hashlib.sha256(open(audio_path, "rb").read()).hexdigest()
+                if os.path.exists(audio_path) else None,
+        }
+        unchanged = False
+        if os.path.exists(fingerprint_path):
+            with open(fingerprint_path) as source_file:
+                unchanged = json.load(source_file) == fingerprint
+        if os.path.exists(out_path) and not args.force and unchanged:
             print(f"skip (exists): {out_path}", flush=True)
             continue
 
@@ -112,12 +140,14 @@ def main():
         audio_path = os.path.join(AUDIO_DIR, f"{key}.mp3")
         if not os.path.exists(audio_path):
             print(f"MISSING AUDIO for {story_id} page {page_id} (hash {key}) — skipping", flush=True)
+            failures += 1
             continue
 
         try:
             result = align(api_key, audio_path, text)
         except RuntimeError as e:
             print(f"FAILED {story_id} page {page_id}: {e}", flush=True)
+            failures += 1
             continue
 
         words = [
@@ -125,9 +155,15 @@ def main():
             for w in result.get("words", [])
             if w["text"].strip()
         ]
+        if not words or any(w["start"] < 0 or w["end"] < w["start"] for w in words):
+            print(f"INVALID ALIGNMENT: {story_id} page {page_id}", flush=True)
+            failures += 1
+            continue
 
         with open(out_path, "w") as f:
             json.dump(words, f, indent=2)
+        with open(fingerprint_path, "w") as f:
+            json.dump(fingerprint, f, indent=2)
 
         print(f"saved: {out_path} ({len(words)} words)", flush=True)
 
@@ -135,7 +171,8 @@ def main():
             print(f"--- progress: {i + 1}/{len(pages)} ---", flush=True)
 
     print("done", flush=True)
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main() or 0)

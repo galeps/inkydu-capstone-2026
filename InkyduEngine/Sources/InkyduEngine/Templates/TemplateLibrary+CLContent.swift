@@ -4,6 +4,23 @@
 extension TemplateLibrary {
     static func clContent() -> [TemplateKey: [String]] {
         [
+            TemplateKey(move: .clarifyMove, context: .slot(.connectionGuide)): [
+                "A grown-up can help connect me. You can still listen to stories without a connection.",
+                "Ask a grown-up to help with this page. Our stories can still play offline.",
+                "This page is for your grown-up. We can read our stories without setting it up."
+            ],
+            TemplateKey(move: .clarifyMove, context: .slot(.huntPrompt)): [
+                "Can you spot Oinky the pig?", "Where is Oinky hiding?", "Let's find Oinky in the picture."
+            ],
+            TemplateKey(move: .clarifyMove, context: .slot(.huntHint)): [
+                "Look at this part of the picture.", "Let's look a little closer here.", "Try looking where the picture glows."
+            ],
+            TemplateKey(move: .clarifyMove, context: .slot(.huntSuccess)): [
+                "You found Oinky!", "There he is! You spotted Oinky.", "Yes, that's Oinky the pig!"
+            ],
+            TemplateKey(move: .clarifyMove, context: .slot(.huntContinue)): [
+                "Oinky is very sneaky. Let's keep reading.", "We can look for Oinky again. Let's read on.", "Tap me when you're ready to keep reading."
+            ],
             TemplateKey(move: .clarifyMove, context: .slot(.listeningPrompt)): [
                 "I'm listening.",
                 "Go ahead. I'm listening.",

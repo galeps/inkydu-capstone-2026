@@ -40,11 +40,12 @@ enum OrientationLock {
             interfaceOrientations: orientation.mask
         )
 
+        windowScene.windows.forEach {
+            $0.rootViewController?.setNeedsUpdateOfSupportedInterfaceOrientations()
+        }
         windowScene.requestGeometryUpdate(preferences) { error in
             print("Orientation update failed: \(error.localizedDescription)")
         }
-
-        UIViewController.attemptRotationToDeviceOrientation()
     }
 }
 
@@ -54,7 +55,13 @@ struct InkyduApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView()
+            if NSClassFromString("XCTestCase") != nil {
+                // Hosted unit tests construct their own injected view models.
+                // Never initialize the production LiveKit/audio stack behind them.
+                Color.clear
+            } else {
+                ContentView()
+            }
         }
     }
 }

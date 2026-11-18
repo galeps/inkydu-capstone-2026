@@ -3,7 +3,7 @@ import Combine
 import CryptoKit
 import Foundation
 
-enum NarrationStyle {
+nonisolated enum NarrationStyle: Equatable, Sendable {
     case story
     case prompt
     case feedback
@@ -55,6 +55,10 @@ enum NarrationStyle {
 }
 
 final class NarrationManager: NSObject, ObservableObject, AVSpeechSynthesizerDelegate, AVAudioPlayerDelegate {
+    enum PlaybackMode { case device, simulated }
+    private let playbackMode: PlaybackMode
+    private var simulatedCompletion: Task<Void, Never>?
+    private(set) var spokenTexts: [String] = []
     @Published private(set) var isSpeaking = false
     @Published private(set) var isPaused = false
     @Published private(set) var isMouthOpen = false
@@ -73,20 +77,33 @@ final class NarrationManager: NSObject, ObservableObject, AVSpeechSynthesizerDel
         audioPlayer?.duration ?? 0
     }
 
-    var isPlaying: Bool {
-        audioPlayer?.isPlaying ?? (synthesizer.isSpeaking && !synthesizer.isPaused)
+    /// Includes the saved local-TTS line while live speech input owns the hardware.
+    var hasResumableNarration: Bool {
+        isSpeaking || isPaused || interruptedLiveNarration != nil
     }
 
-    private let synthesizer = AVSpeechSynthesizer()
+    var isPlaying: Bool {
+        if playbackMode == .simulated { return isSpeaking && !isPaused }
+        return audioPlayer?.isPlaying ?? (synthesizer.isSpeaking && !synthesizer.isPaused)
+    }
+
+    private lazy var synthesizer: AVSpeechSynthesizer = {
+        let value = AVSpeechSynthesizer()
+        value.delegate = self
+        return value
+    }()
     private var audioPlayer: AVAudioPlayer?
     private var finishHandler: (() -> Void)?
     private var currentStyle: NarrationStyle = .story
+    private var activeText: String?
+    private var interruptedLiveNarration: (text: String, style: NarrationStyle, finish: (() -> Void)?)?
+    var speechReplacements: [String: String] = [:]
     private var mouthCloseTask: Task<Void, Never>?
     private var mouthLoopTask: Task<Void, Never>?
 
-    override init() {
+    init(playbackMode: PlaybackMode = .device) {
+        self.playbackMode = playbackMode
         super.init()
-        synthesizer.delegate = self
     }
 
     // Every line spoken in this app is drawn from InkyduEngine's fixed approved-line
@@ -101,17 +118,28 @@ final class NarrationManager: NSObject, ObservableObject, AVSpeechSynthesizerDel
         style: NarrationStyle = .story,
         onFinish: (() -> Void)? = nil
     ) {
+        guard isOwnedByLocalPlayback() else { return }
         stop()
 
         finishHandler = onFinish
         currentStyle = style
+        activeText = text
         isSpeaking = true
         isPaused = false
         isMouthOpen = false
 
+        if playbackMode == .simulated {
+            // Resolve the real asset without opening an audio device. Tests still
+            // detect missing recordings and exercise the production completion path.
+            spokenTexts.append(text)
+            lastPlaybackUsedLocalFallback = Self.prerenderedAudioURL(for: text) == nil
+            scheduleSimulatedCompletion()
+            return
+        }
+
         configureAudioSessionForSpeech()
 
-        if let url = prerenderedAudioURL(for: text),
+        if let url = Self.prerenderedAudioURL(for: text),
            let player = try? AVAudioPlayer(contentsOf: url),
            player.play() {
             lastPlaybackUsedLocalFallback = false
@@ -152,6 +180,45 @@ final class NarrationManager: NSObject, ObservableObject, AVSpeechSynthesizerDel
         }
     }
 
+    /// A local approved reply temporarily owns playback; keep the paused page's
+    /// player, position and completion callback so it can continue afterward.
+    func speakInterruption(
+        _ texts: [String], shouldResume: @escaping () -> Bool,
+        resumeInterruptedAudio: Bool = true,
+        onFinish: @escaping () -> Void
+    ) {
+        let savedPlayer = audioPlayer
+        let savedTime = savedPlayer?.currentTime ?? 0
+        let savedLive = interruptedLiveNarration
+        interruptedLiveNarration = nil
+        let savedHandler = savedLive?.finish ?? finishHandler
+        let savedText = savedLive?.text ?? activeText
+        let savedStyle = savedLive?.style ?? currentStyle
+        let hadNarration = isSpeaking || isPaused || savedLive != nil
+        speakSequence(texts, style: .feedback) { [weak self] in
+            guard let self, shouldResume() else { return }
+            onFinish()
+            guard hadNarration && resumeInterruptedAudio else { return }
+            self.finishHandler = savedHandler
+            self.activeText = savedText
+            self.currentStyle = savedStyle
+            if self.playbackMode == .simulated {
+                self.isSpeaking = true
+                self.scheduleSimulatedCompletion()
+            } else if let savedPlayer {
+                self.audioPlayer = savedPlayer
+                self.lastPlaybackUsedLocalFallback = false
+                savedPlayer.currentTime = savedTime
+                savedPlayer.delegate = self
+                self.isSpeaking = true
+                self.isPaused = true
+                self.resume()
+            } else if let savedText {
+                self.speak(savedText, style: savedStyle, onFinish: savedHandler)
+            }
+        }
+    }
+
     private func speakLive(_ text: String, style: NarrationStyle) {
         let utterance = AVSpeechUtterance(string: speechOptimizedText(from: text, style: style))
         utterance.voice = preferredSamanthaVoice()
@@ -166,6 +233,12 @@ final class NarrationManager: NSObject, ObservableObject, AVSpeechSynthesizerDel
     }
 
     func pause() {
+        if playbackMode == .simulated {
+            guard isSpeaking else { return }
+            simulatedCompletion?.cancel()
+            isPaused = true
+            return
+        }
         if let player = audioPlayer {
             guard player.isPlaying else { return }
             player.pause()
@@ -192,14 +265,30 @@ final class NarrationManager: NSObject, ObservableObject, AVSpeechSynthesizerDel
     // current prompt from scratch afterward (isPaused is false here, exactly like
     // stop()) — continueSpeaking() has nothing to continue once stopped.
     func pauseForLiveConversation() {
+        if playbackMode == .simulated { pause(); return }
         if audioPlayer != nil {
             pause()
             return
         }
+        let interrupted = activeText.map { (text: $0, style: currentStyle, finish: finishHandler) }
+        let wasSpeaking = synthesizer.isSpeaking || synthesizer.isPaused
         stop()
+        if wasSpeaking { interruptedLiveNarration = interrupted }
     }
 
     func resume() {
+        guard isOwnedByLocalPlayback() else { return }
+        if let interrupted = interruptedLiveNarration {
+            interruptedLiveNarration = nil
+            speak(interrupted.text, style: interrupted.style, onFinish: interrupted.finish)
+            return
+        }
+        if playbackMode == .simulated {
+            guard isPaused else { return }
+            isPaused = false
+            scheduleSimulatedCompletion()
+            return
+        }
         if let player = audioPlayer {
             guard isPaused else { return }
             configureAudioSessionForSpeech()
@@ -215,6 +304,9 @@ final class NarrationManager: NSObject, ObservableObject, AVSpeechSynthesizerDel
     }
 
     func stop() {
+        interruptedLiveNarration = nil
+        simulatedCompletion?.cancel()
+        simulatedCompletion = nil
         mouthCloseTask?.cancel()
         mouthCloseTask = nil
         mouthLoopTask?.cancel()
@@ -225,7 +317,7 @@ final class NarrationManager: NSObject, ObservableObject, AVSpeechSynthesizerDel
             audioPlayer = nil
         }
 
-        if synthesizer.isSpeaking || synthesizer.isPaused {
+        if playbackMode == .device && (synthesizer.isSpeaking || synthesizer.isPaused) {
             synthesizer.stopSpeaking(at: .immediate)
         }
 
@@ -234,6 +326,14 @@ final class NarrationManager: NSObject, ObservableObject, AVSpeechSynthesizerDel
         isMouthOpen = false
         currentPlaybackTime = 0
         finishHandler = nil
+    }
+
+    private func scheduleSimulatedCompletion() {
+        simulatedCompletion = Task { @MainActor [weak self] in
+            do { try await Task.sleep(nanoseconds: 100_000_000) }
+            catch { return }
+            self?.finishPrerenderedPlayback()
+        }
     }
 
     func audioPlayerDidFinishPlaying(_ player: AVAudioPlayer, successfully flag: Bool) {
@@ -397,8 +497,9 @@ final class NarrationManager: NSObject, ObservableObject, AVSpeechSynthesizerDel
         // avoid awkward TTS pronunciations/pacing issues
         spokenText = spokenText.replacingOccurrences(of: " VS ", with: " versus ")
         spokenText = spokenText.replacingOccurrences(of: "&", with: " and ")
-        spokenText = spokenText.replacingOccurrences(of: "McFluff's", with: "McFluffs")
-        spokenText = spokenText.replacingOccurrences(of: "PUT THOSE RIGHT BACK!", with: "Put those right back!")
+        for key in speechReplacements.keys.sorted() {
+            spokenText = spokenText.replacingOccurrences(of: key, with: speechReplacements[key]!)
+        }
 
         spokenText = spokenText.replacingOccurrences(of: ": ", with: ". ")
         spokenText = spokenText.replacingOccurrences(of: " - ", with: ", ")

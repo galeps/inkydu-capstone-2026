@@ -15,9 +15,25 @@ jobs:
         working-directory: InkyduEngine
         run: swift test
 
+  backend:
+    name: Backend authentication tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install -r backend/requirements.txt
+      - run: python -m unittest discover -s backend -v
+      - name: Audit enabled story resources
+        run: python scripts/audit-content.py
+      - name: Check alignment text matches narration
+        run: python scripts/generate_narration_alignments.py --check --available-only
+
   app:
-    name: Inkydu app build (iOS Simulator)
+    name: Inkydu app tests (iOS Simulator)
     runs-on: macos-latest
+    timeout-minutes: 25
     steps:
       - uses: actions/checkout@v4
       - name: Cache SPM dependencies (ElevenLabs SDK, LiveKit) and DerivedData
@@ -29,43 +45,14 @@ jobs:
           key: ${{ runner.os }}-spm-${{ hashFiles('Inkydu.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved') }}
           restore-keys: |
             ${{ runner.os }}-spm-
-      - name: Build for iPhone Simulator (no signing)
-        run: |
-          xcodebuild build \
-            -project Inkydu.xcodeproj \
-            -scheme Inkydu \
-            -destination 'platform=iOS Simulator,name=iPhone 17' \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
-      - name: Compile InkyduTests (build-for-testing only — execution still disabled below)
-        timeout-minutes: 10
-        run: |
-          xcodebuild build-for-testing \
-            -project Inkydu.xcodeproj \
-            -scheme Inkydu \
-            -destination 'platform=iOS Simulator,name=iPhone 17' \
-            CODE_SIGNING_ALLOWED=NO \
-            CODE_SIGNING_REQUIRED=NO \
-            CODE_SIGN_IDENTITY=""
-      # Disabled for now: this step reproducibly hung for the full 10-minute cap twice
-      # in a row (once for 36+ minutes before the cap existed), even after removing the
-      # tests that drove real AVAudioPlayer/AVSpeechSynthesizer playback the most
-      # heavily. The remaining ~23 tests still exercise NarrationManager indirectly
-      # through the production code paths under test (afterNarrationFinished,
-      # beginListening, handleGenuineSilence, deliverTurnPlan, etc. all call
-      # narrationManager.speak internally), so the hang isn't fully isolated to the
-      # tests already removed. Needs real investigation (most likely an
-      # AVAudioSession/LiveKit interaction in the headless CI Simulator) — tracked as a
-      # known gap, not silently dropped. The InkyduTests target and its ~23 tests still
-      # exist in the repo; they simply aren't verified by CI until this is resolved.
-      # - name: Run InkyduTests (unit tests, no signing)
-      #   timeout-minutes: 10
-      #   run: |
-      #     xcodebuild test \
-      #       -project Inkydu.xcodeproj \
-      #       -scheme Inkydu \
-      #       -destination 'platform=iOS Simulator,name=iPhone 17' \
-      #       CODE_SIGNING_ALLOWED=NO \
-      #       CODE_SIGNING_REQUIRED=NO \
-      #       CODE_SIGN_IDENTITY=""
+      - name: Build and run app tests without audio hardware
+        env:
+          INKYDU_TEST_RESULT_PATH: ${{ runner.temp }}/InkyduTests.xcresult
+        run: bash scripts/test-ios.sh
+      - name: Keep test results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ios-test-results
+          path: ${{ runner.temp }}/InkyduTests.xcresult
+          if-no-files-found: ignore

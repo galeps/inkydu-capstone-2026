@@ -25,6 +25,13 @@ enum NarrationTimingLoader {
         }
 
         guard let data = try? Data(contentsOf: url) else { return nil }
-        return try? JSONDecoder().decode([WordTiming].self, from: data)
+        guard let timings = try? JSONDecoder().decode([WordTiming].self, from: data), !timings.isEmpty else { return nil }
+        var previousEnd: Double = 0
+        for timing in timings {
+            guard !timing.word.isEmpty, timing.start.isFinite, timing.end.isFinite,
+                  timing.start >= previousEnd, timing.end >= timing.start else { return nil }
+            previousEnd = timing.end
+        }
+        return timings
     }
 }

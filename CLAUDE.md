@@ -156,10 +156,17 @@ values. The 22-item move list in `docs/Inkydu_Safety_Reference_for_head_Start.md
 onto these 9 IDs as *content* (phrasing variants within a move), not as additional IDs.
 (Decision, `docs/DECISIONS.md` #2.)
 
-Mascot/UI art (`inkyduMascot`, `inkyduMouthOpen`, `inkyduMouthClosed`, `AppIcon`, and
-`docs/inkydu_character_reference.jpg`) is all placeholder pending official vector art —
-see `docs/ASSET_REQUIREMENTS.md` for what's needed and why the eventual swap should be
-mechanical.
+Owner scope clarification — November 14, 2026: the existing blue penguin IS Inkydu,
+the selected mascot and helper/guide throughout the app. Retain the existing mascot,
+mouth frames, launch art, and icon; do not generate replacements. Four unfinished
+stories remain hidden and new storyboards are deferred. Oinky is a separate pig in
+Bunnyfield, not the app guide; do not add him to unrelated pages or books. Existing
+verified hunts remain available. Historical
+artwork requests in the roadmap are superseded by this owner decision.
+
+Owner sharing update — November 18, 2026: publish the completed work on a feature
+branch for team review. This supersedes the earlier local-only preference. Keep
+`main` unchanged; use a draft PR and do not merge without a separate request.
 
 ## Linux development workflow
 

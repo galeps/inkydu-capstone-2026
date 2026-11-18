@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "story2",
+  "title": "Goldilocks and the Three Bears",
+  "contentFile": "content.json",
+  "coverImageName": "story2_page1",
+  "isAvailable": true,
+  "sortOrder": 1,
+  "speechReplacements": {},
+  "huntTargets": {}
+}

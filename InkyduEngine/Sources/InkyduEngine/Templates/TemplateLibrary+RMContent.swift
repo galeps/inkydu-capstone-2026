@@ -3,6 +3,11 @@
 extension TemplateLibrary {
     static func rmContent() -> [TemplateKey: [String]] {
         [
+            TemplateKey(move: .readingMove, context: .slot(.launchGuide)): [
+                "Tap My Library to choose a story with me.",
+                "Let's find a book. Tap My Library.",
+                "Your stories are in My Library. Tap it to begin."
+            ],
             TemplateKey(move: .readingMove, context: .slot(.readyToRead)): [
                 "Tap Let's Go and I will read with you.",
                 "Tap Let's Go and I will start the story.",

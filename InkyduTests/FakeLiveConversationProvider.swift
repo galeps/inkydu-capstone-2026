@@ -6,6 +6,7 @@ import Combine
 /// transcript-race handling be tested without any real network/microphone session.
 @MainActor
 final class FakeLiveConversationProvider: InkyduLiveConversationProvider {
+    private(set) var isReady = false
     private(set) var connectionState: LiveConversationConnectionState = .idle
     private(set) var agentState: LiveConversationAgentState = .listening
 
@@ -72,6 +73,7 @@ final class FakeLiveConversationProvider: InkyduLiveConversationProvider {
         }
         connectionState = .active
         if autoFiresAgentReady {
+            isReady = true
             agentReadySubject.send(())
         }
     }
@@ -91,6 +93,7 @@ final class FakeLiveConversationProvider: InkyduLiveConversationProvider {
     func updateStoryContext(_ context: StoryConversationContext) async {}
 
     func endSession() async {
+        isReady = false
         endSessionCallCount += 1
         connectionState = .ended
     }
@@ -105,6 +108,7 @@ final class FakeLiveConversationProvider: InkyduLiveConversationProvider {
     }
 
     func simulateAgentReady() {
+        isReady = true
         agentReadySubject.send(())
     }
 

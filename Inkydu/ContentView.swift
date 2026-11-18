@@ -1,4 +1,5 @@
 import SwiftUI
+import InkyduEngine
 
 struct ContentView: View {
     @StateObject private var viewModel = StoryExperienceViewModel(
@@ -15,7 +16,7 @@ struct ContentView: View {
 
                 switch viewModel.appStage {
                 case .launch:
-                    LaunchScreen {
+                    LaunchScreen(onGuideTap: { viewModel.tapGuide(.launch) }) {
                         viewModel.openLibrary()
                     }
                     .onAppear {
@@ -23,9 +24,13 @@ struct ContentView: View {
                     }
 
                 case .library:
-                    LibraryScreen { entry in
-                        viewModel.startBook(named: entry.storyFileName)
-                    }
+                    LibraryScreen(
+                        isGuideMouthOpen: viewModel.isNarrationMouthOpen,
+                        onGuideTap: { viewModel.tapGuide(.library) },
+                        onConnectionGuideTap: { viewModel.tapGuide(.connection) },
+                        onStopGuide: { viewModel.stopGuide() },
+                        onBookTap: { viewModel.startBook(named: $0.storyFileName) }
+                    )
                     .onAppear {
                         OrientationLock.set(.portrait)
                     }
@@ -48,6 +53,11 @@ struct ContentView: View {
                             narrationPlaybackTime: viewModel.narrationPlaybackTime,
                             currentPageIndex: viewModel.currentPageIndex,
                             totalPageCount: viewModel.totalPageCount,
+                            huntTarget: viewModel.huntTarget,
+                            isHuntHintVisible: viewModel.isHuntHintVisible,
+                            isHuntFallback: viewModel.isHuntFallback,
+                            onHuntTap: { x, y in viewModel.tapHunt(x: x, y: y) },
+                            onMascotTap: { viewModel.tapMascotToContinue() },
                             onRepeatTap: {
                                 viewModel.replayCurrentPage()
                             },
@@ -88,6 +98,8 @@ struct ContentView: View {
 
                 case .end:
                     EndScreen(
+                        isGuideMouthOpen: viewModel.isNarrationMouthOpen,
+                        onGuideTap: { viewModel.tapGuide(.end) },
                         onReadAgain: { viewModel.restartCurrentStory() },
                         onChooseAnotherStory: { viewModel.openLibrary() }
                     )
@@ -96,6 +108,7 @@ struct ContentView: View {
                     }
                 }
 
+                #if DEBUG
                 // Developer-only debug overlay toggle: triple-tap a fixed corner. Off by
                 // default, never visible to a child — this is how the developer verifies
                 // the mic pipeline is actually working on device (see #4 in the fix that
@@ -145,13 +158,31 @@ struct ContentView: View {
                     )
                     .zIndex(31)
                 }
+                #endif
             }
             .toolbar(.hidden, for: .navigationBar)
         }
+        #if DEBUG
+        .onAppear {
+            // Reproducible screenshots of the real story UI, without opening a mic
+            // or making a paid/network call. Absent from release builds.
+            if ProcessInfo.processInfo.environment["INKYDU_PREVIEW_STAGE"] == "library" {
+                viewModel.openLibrary()
+            } else if ProcessInfo.processInfo.environment["INKYDU_PREVIEW_STAGE"] == "end" {
+                viewModel.appStage = .end
+            } else if let id = ProcessInfo.processInfo.environment["INKYDU_PREVIEW_STORY"],
+               StoryCatalog.entries.contains(where: { $0.id == id && $0.isAvailable }) {
+                viewModel.startBook(named: id)
+                viewModel.debugJumpToPage(id: ProcessInfo.processInfo.environment["INKYDU_PREVIEW_PAGE"] ?? "1")
+                viewModel.showReadyPopup = false
+            }
+        }
+        #endif
     }
 }
 
 struct LaunchScreen: View {
+    let onGuideTap: () -> Void
     let onStart: () -> Void
 
     var body: some View {
@@ -164,11 +195,16 @@ struct LaunchScreen: View {
                 // portrait shape vs. iPhone's tall narrow one). Aspect-fit shows the whole
                 // image on every device, per docs/Inkydu_Overview.md's "identical layout,
                 // scaling proportionally" rule.
-                Image("inkyduLaunch")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .ignoresSafeArea()
+                Button(action: onGuideTap) {
+                    Image("inkyduLaunch")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: geometry.size.width, height: geometry.size.height)
+                        .ignoresSafeArea()
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Inkydu, your story guide")
+                .accessibilityHint("Hear how to open your library. Tap again to stop.")
 
                 VStack {
                     Spacer()
@@ -199,7 +235,12 @@ struct LaunchScreen: View {
 }
 
 struct LibraryScreen: View {
+    let isGuideMouthOpen: Bool
+    let onGuideTap: () -> Void
+    let onConnectionGuideTap: () -> Void
+    let onStopGuide: () -> Void
     let onBookTap: (StoryCatalogEntry) -> Void
+    @State private var showConnectionSetup = false
 
     var body: some View {
         ZStack {
@@ -228,10 +269,99 @@ struct LibraryScreen: View {
                 // ones (no art yet) are omitted entirely rather than shown as blank
                 // placeholder slots.
                 LibraryShelf(onBookTap: onBookTap)
+                HStack(alignment: .bottom) {
+                    Button("Classroom connection") {
+                        onStopGuide()
+                        showConnectionSetup = true
+                    }
+                    .font(.body)
+                    .frame(minHeight: 44)
+                    Spacer()
+                    InkyduGuideButton(isMouthOpen: isGuideMouthOpen, size: 84, action: onGuideTap)
+                }
+                .padding(.top, 12)
             }
             .padding(.horizontal, 22)
             .padding(.bottom, 20)
         }
+        .sheet(isPresented: $showConnectionSetup) {
+            ClassroomConnectionSetup(isGuideMouthOpen: isGuideMouthOpen,
+                onGuideTap: onConnectionGuideTap, onStopGuide: onStopGuide)
+        }
+    }
+}
+
+/// Adult-only setup, reachable from the library before handing over the device.
+private struct ClassroomConnectionSetup: View {
+    let isGuideMouthOpen: Bool
+    let onGuideTap: () -> Void
+    let onStopGuide: () -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var server = ""
+    @State private var code = ""
+    @State private var connection = BackendCredentialStore.read()
+    @State private var isWorking = false
+    @State private var message: String?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if let connection {
+                    Section("Connected classroom device") {
+                        Text(connection.baseURL.host ?? "")
+                        Text("Device ID: \(connection.deviceID)")
+                            .textSelection(.enabled)
+                        Text("Give this ID to your administrator to revoke this device.")
+                        Button("Remove connection", role: .destructive) {
+                            do {
+                                try BackendCredentialStore.remove()
+                                self.connection = nil
+                                message = "Connection removed from this device. Your administrator can revoke its access."
+                            } catch { message = "Could not remove the connection. Please try again." }
+                        }
+                    }
+                }
+                Section("Set up with your administrator") {
+                    Text("Enter the server address and single-use setup code supplied by your classroom administrator. Codes expire after 15 minutes.")
+                    TextField("https://your-classroom-server", text: $server)
+                        .keyboardType(.URL)
+                        .textContentType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    SecureField("Setup code", text: $code)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    Button(isWorking ? "Connecting…" : "Connect device") {
+                        isWorking = true
+                        message = nil
+                        Task { @MainActor in
+                            defer { isWorking = false; code = "" }
+                            do {
+                                try await InkyduBackendClient.enroll(baseURL: server, code: code)
+                                connection = BackendCredentialStore.read()
+                                message = "Device connected."
+                            } catch {
+                                message = "Could not connect. Check the address and ask your administrator for a fresh code."
+                            }
+                        }
+                    }
+                    .disabled(isWorking || code.isEmpty || InkyduBackendClient.validBaseURL(server) == nil)
+                }
+                if let message { Text(message).accessibilityAddTraits(.updatesFrequently) }
+            }
+            .disabled(isWorking)
+            .navigationTitle("Classroom connection")
+            .safeAreaInset(edge: .bottom, alignment: .trailing) {
+                InkyduGuideButton(isMouthOpen: isGuideMouthOpen, size: 84, action: onGuideTap)
+                    .padding(.trailing, 22)
+                    .padding(.bottom, 8)
+            }
+            .toolbar { ToolbarItem(placement: .confirmationAction) {
+                Button("Done") { dismiss() }.disabled(isWorking)
+            } }
+        }
+        .interactiveDismissDisabled(isWorking)
+        .onDisappear(perform: onStopGuide)
     }
 }
 
@@ -265,7 +395,7 @@ struct LibraryShelf: View {
     private func bookCard(entry: StoryCatalogEntry) -> some View {
         Button(action: { onBookTap(entry) }) {
             VStack(spacing: 10) {
-                Image(entry.coverImageName)
+                Image(uiImage: StoryArtwork.image(named: entry.coverImageName) ?? UIImage())
                     .resizable()
                     .aspectRatio(132.0 / 84.0, contentMode: .fill)
                     .frame(maxWidth: .infinity)
@@ -289,6 +419,8 @@ struct LibraryShelf: View {
 }
 
 struct EndScreen: View {
+    let isGuideMouthOpen: Bool
+    let onGuideTap: () -> Void
     let onReadAgain: () -> Void
     let onChooseAnotherStory: () -> Void
 
@@ -306,10 +438,7 @@ struct EndScreen: View {
             VStack(spacing: 24) {
                 Spacer()
 
-                Image("inkyduMascot")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 180, height: 180)
+                InkyduGuideButton(isMouthOpen: isGuideMouthOpen, size: 180, action: onGuideTap)
 
                 Text("The End!")
                     .font(.largeTitle.bold())
@@ -385,6 +514,12 @@ struct StoryScreen: View {
     let narrationPlaybackTime: TimeInterval
     let currentPageIndex: Int
     let totalPageCount: Int
+    let huntTarget: HuntTarget?
+    let isHuntHintVisible: Bool
+    let isHuntFallback: Bool
+    let onHuntTap: (Double, Double) -> Void
+    let onMascotTap: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
     let onRepeatTap: () -> Void
     let onPausePlayTap: () -> Void
     let onReadyTap: () -> Void
@@ -418,11 +553,39 @@ struct StoryScreen: View {
                 // each spread's width, which would put a hidden Oinky Hunt (P2) subject
                 // off-screen entirely. Aspect-fit shows the whole spread on every device.
                 if let imageName = page.imageName, !imageName.isEmpty {
-                    Image(imageName)
+                    Image(uiImage: StoryArtwork.image(named: imageName) ?? UIImage())
                         .resizable()
                         .scaledToFit()
                         .frame(width: geometry.size.width, height: geometry.size.height)
                         .ignoresSafeArea()
+                        .accessibilityHidden(true)
+                        .overlay {
+                            if let target = huntTarget, let image = StoryArtwork.image(named: imageName) {
+                                let scale = min(geometry.size.width / image.size.width, geometry.size.height / image.size.height)
+                                let width = image.size.width * scale
+                                let height = image.size.height * scale
+                                ZStack {
+                                    Color.clear.contentShape(Rectangle())
+                                        .onTapGesture { location in
+                                            onHuntTap(location.x / width, location.y / height)
+                                        }
+                                    if isHuntHintVisible {
+                                        Circle()
+                                            .fill(Color.yellow.opacity(0.22))
+                                            .overlay(Circle().stroke(Color.yellow.opacity(0.8), lineWidth: 3))
+                                            .frame(width: max(44, width * target.radius * 2), height: max(44, height * target.radius * 2))
+                                            .position(x: width * target.x, y: height * target.y)
+                                            .allowsHitTesting(false)
+                                            .transition(reduceMotion ? .identity : .opacity)
+                                    }
+                                }
+                                .frame(width: width, height: height)
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel("Find Oinky in the illustration")
+                                .accessibilityAddTraits(.isButton)
+                                .accessibilityAction { onHuntTap(target.x, target.y) }
+                            }
+                        }
                 }
 
                 // Synchronized app-rendered read-along runs for all three supported
@@ -440,7 +603,7 @@ struct StoryScreen: View {
                 // physically-observed bug, the card was sized toward a cap that a single
                 // sentence never actually needed). `fixedSize` here makes the VStack hug
                 // its content instead of accepting whatever height the parent offers.
-                if wordTimings != nil {
+                if !page.narration.isEmpty && huntTarget == nil {
                     VStack {
                         Spacer()
                         ReadAlongTextView(
@@ -455,7 +618,8 @@ struct StoryScreen: View {
                                 .fill(Color(red: 0.99, green: 0.95, blue: 0.87).opacity(0.92))
                         )
                         .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 36)
+                        .padding(.leading, 36)
+                        .padding(.trailing, max(240, mascotSize + 160))
                         .padding(.bottom, 108)
                     }
                     .frame(width: geometry.size.width, height: geometry.size.height)
@@ -502,6 +666,10 @@ struct StoryScreen: View {
                                 isMouthOpen: isNarrationMouthOpen,
                                 size: mascotSize
                             )
+                            .contentShape(Rectangle())
+                            .onTapGesture(perform: onMascotTap)
+                            .accessibilityLabel(isHuntFallback ? "Continue reading" : "Inkydu")
+                            .accessibilityAddTraits(isHuntFallback ? .isButton : .isImage)
                             .padding(.trailing, 18)
                         }
                     }
@@ -541,6 +709,7 @@ struct StoryScreen: View {
                                 padding: 10
                             )
                         }
+                        .accessibilityLabel("Read this page again")
 
                         Button(action: onPausePlayTap) {
                             OutlinedSymbol(
@@ -549,22 +718,12 @@ struct StoryScreen: View {
                                 padding: 10
                             )
                         }
+                        .accessibilityLabel(isNarrationPaused ? "Resume reading" : "Pause reading")
                     }
                     .padding(.bottom, 42)
                 }
                 .frame(width: geometry.size.width, height: geometry.size.height)
                 .zIndex(2)
-
-                // Tiny child-friendly page progress — dots, never a score (item #25F).
-                if !showReadyPopup, totalPageCount > 1 {
-                    VStack {
-                        PageProgressDots(currentIndex: currentPageIndex, total: totalPageCount)
-                            .padding(.top, 14)
-                        Spacer()
-                    }
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .zIndex(2)
-                }
 
                 // "Ask Inkydu" — the ONE child-facing conversational control (CLAUDE.md
                 // invariant 4's explicit, product-owner-approved exception: a real text
@@ -643,6 +802,7 @@ struct StorybookControlButton: View {
         }
         .disabled(!isEnabled)
         .contentShape(Circle())
+        .accessibilityLabel(systemName == "house.fill" ? "Return to library" : (systemName == "chevron.left" ? "Previous page" : "Next page"))
     }
 }
 
@@ -694,7 +854,7 @@ struct AskInkyduButton: View {
                 Image(systemName: iconName)
                     .font(.system(size: 20, weight: .bold))
                 Text(label)
-                    .font(.system(size: 19, weight: .bold, design: .rounded))
+                    .font(.system(.headline, design: .rounded).bold())
                     .lineLimit(1)
                     .minimumScaleFactor(0.85)
                     .fixedSize(horizontal: true, vertical: false)
@@ -707,6 +867,8 @@ struct AskInkyduButton: View {
             .opacity(isInteractive ? 1.0 : 0.65)
         }
         .buttonStyle(.plain)
+        .accessibilityLabel("Ask Inkydu")
+        .accessibilityValue(label)
         // Subtle breathing pulse only while reading and nothing else is already
         // happening — never distracting, never running once any other state already
         // communicates activity (item #25A).

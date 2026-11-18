@@ -1,3 +1,7 @@
+> Historical design/snapshot: see [current release readiness](RELEASE_READINESS.md) and
+> [story-pack format](STORY_PACK_FORMAT.md). Live agent answers described below have
+> been replaced by locally selected approved templates; remote audio output is disabled.
+
 # Gap Analysis
 
 Every contradiction found between the code, `docs/PHASE0_BRIEF.md`, and the other

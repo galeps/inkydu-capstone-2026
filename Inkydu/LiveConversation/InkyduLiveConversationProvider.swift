@@ -20,6 +20,7 @@ enum LiveConversationAgentState: Equatable {
 /// SDK swappable and makes the coordinator's mutual-exclusion logic testable with a
 /// fake implementation instead of a real network+microphone session.
 protocol InkyduLiveConversationProvider: AnyObject {
+    var isReady: Bool { get }
     var connectionState: LiveConversationConnectionState { get }
     var agentState: LiveConversationAgentState { get }
     var agentStatePublisher: AnyPublisher<LiveConversationAgentState, Never> { get }
@@ -46,4 +47,27 @@ protocol InkyduLiveConversationProvider: AnyObject {
     func endChildTurn() async
     func updateStoryContext(_ context: StoryConversationContext) async
     func endSession() async
+}
+
+/// Subscribe synchronously before unmuting, including a transcript emitted from
+/// inside beginChildTurn(). AsyncSequence's first iteration otherwise starts late.
+@MainActor
+final class ChildTranscriptInbox {
+    let stream: AsyncStream<String>
+    private var subscription: AnyCancellable?
+    private let continuation: AsyncStream<String>.Continuation
+
+    init(provider: InkyduLiveConversationProvider) {
+        var captured: AsyncStream<String>.Continuation!
+        stream = AsyncStream(bufferingPolicy: .bufferingNewest(1)) { captured = $0 }
+        continuation = captured
+        subscription = provider.latestUserTranscriptPublisher.sink { text in
+            captured.yield(text)
+        }
+    }
+
+    deinit {
+        subscription?.cancel()
+        continuation.finish()
+    }
 }

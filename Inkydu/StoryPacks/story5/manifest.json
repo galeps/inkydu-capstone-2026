@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "story5",
+  "title": "The Tortoise and the Hare",
+  "contentFile": "content.json",
+  "coverImageName": "story5_page1",
+  "isAvailable": false,
+  "sortOrder": 4,
+  "speechReplacements": {},
+  "huntTargets": {}
+}

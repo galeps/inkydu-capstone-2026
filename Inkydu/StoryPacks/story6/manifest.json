@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "story6",
+  "title": "The Three Billy Goats Gruff",
+  "contentFile": "content.json",
+  "coverImageName": "story6_page1",
+  "isAvailable": false,
+  "sortOrder": 5,
+  "speechReplacements": {},
+  "huntTargets": {}
+}

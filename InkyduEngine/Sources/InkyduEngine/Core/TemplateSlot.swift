@@ -42,4 +42,8 @@ public enum TemplateSlot: String, CaseIterable, Codable, Hashable, Sendable {
     // RD — S1 (caution) wiring: a gentle redirect, distinct from SB's explicit refusal
     // (reserved for S2) and from normal RD content (which isn't safety-motivated at all).
     case cautionRedirect
+    case huntPrompt, huntHint, huntSuccess, huntContinue
+    case bunnyfieldCover, bunnyfieldMissing, bunnyfieldCalm, bunnyfieldUpset
+    case bunnyfieldPrediction, bunnyfieldSand, bunnyfieldResolution
+    case launchGuide, connectionGuide, endGuide
 }

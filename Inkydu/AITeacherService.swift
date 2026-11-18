@@ -56,6 +56,20 @@ final class AITeacherService {
         let debugConfidence = classification.confidence.rawValue
         let debugSafety = classification.safety.rawValue
 
+        // Safety is independent of confidence and must precede every intent branch,
+        // including correct answers, page navigation, and child questions.
+        if classification.safety != .s0Normal {
+            let response = engine.selectResponse(for: TurnContext(
+                intent: classification.intent, confidence: classification.confidence,
+                safety: classification.safety, topicHint: classification.topicHint
+            ))
+            return .fallback(
+                spokenReply: response.text, teachingMove: .continueStory,
+                shouldAdvance: true, debugIntent: debugIntent,
+                debugConfidence: debugConfidence, debugSafety: debugSafety
+            )
+        }
+
         switch classification.intent {
         case .unclear:
             return InkyduTurnPlan.fallback(
@@ -221,7 +235,7 @@ final class AITeacherService {
             spokenReply: conversationalReply(topicHint: topicHint, normalized: normalized, page: page),
             childIntent: .comment,
             teachingMove: .continueStory,
-            shouldAdvance: page.pageID != "12",
+            shouldAdvance: true,
             notablePreference: notablePreference,
             debugIntent: debugIntent,
             debugConfidence: debugConfidence,

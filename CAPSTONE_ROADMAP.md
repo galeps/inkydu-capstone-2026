@@ -1,3 +1,51 @@
+# Current implementation status — November 18, 2026
+
+Track 1 implementation and local verification are complete: 65 engine tests and
+108 app tests pass. The numbered worksheet mapping is documented in
+[Track 1 completion](docs/TRACK1_COMPLETION.md). The owner now requests sharing on
+a feature branch for team review, leaving `main` unchanged. Remote CI results are
+pending publication.
+
+The original roadmap below describes the starting snapshot. See
+[release readiness](docs/RELEASE_READINESS.md) for current implemented work, test evidence,
+and remaining content/account/device work. See [story-pack format](docs/STORY_PACK_FORMAT.md)
+for the new content layout.
+
+Implemented in this update: executable app-test CI with simulated narration, template-only
+Ask Inkydu and question detours, safety-first turn handling, scene state and the first
+verified Oinky Hunt, all seven books migrated to validated manifests, pronunciation data
+moved out of Swift, image compression, accessibility improvements, backend authentication
+hardening, asset-production audits, and release preparation. The follow-up adds adult device enrollment, revocable credentials,
+short-lived backend sessions, rate limiting, Keychain storage, the private-agent release
+path, all Bunnyfield comment beats, and seven verified hunts.
+
+Remaining in the current scope: approved-line Sarah recordings, physical baseline-device
+and accessibility acceptance, live provider privacy review, and release-account setup.
+Four unfinished books, mascot replacement, and additional Oinky artwork are deferred
+or removed by the owner's scope clarification below.
+No credentials, review approvals, physical-device results, or store publication were
+assumed or fabricated.
+
+---
+
+## Current owner scope — November 14, 2026
+
+- Keep the existing blue penguin as Inkydu, the app-wide helper/guide. No mascot redesign.
+- Use the three enabled books. Defer artwork/storyboards for the four unfinished books.
+- Keep Oinky as the Bunnyfield hunt character. No new pig insertions into illustrations.
+- Add local, approved spoken navigation help to the launch, library, classroom setup,
+  and ending screens; retain the story-screen Ask Inkydu experience.
+- November 18 update: share work on a feature branch for team review; leave `main`
+  unchanged. This supersedes the earlier local-only preference.
+
+The original requirements below remain historical context. Deferred content and artwork
+are not current completion blockers. Physical-device acceptance,
+provider review, and release-account setup still require their actual inputs.
+
+---
+
+## Original roadmap (historical snapshot)
+
 # Capstone Roadmap
 
 Welcome to Inkydu. This doc is your starting point: what the app already does, what's

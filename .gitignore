@@ -1,6 +1,10 @@
 # Generated illustration drafts pending owner review/approval — never auto-committed.
 art/
 
+# Local Finder and editor files
+.DS_Store
+.vscode/
+
 # Secrets — never commit real credentials. .env.example is explicitly allowed as a
 # template.
 .env
@@ -75,3 +79,8 @@ fastlane/test_output
 __pycache__/
 *.pyc
 .venv/
+
+# Installation authentication database (never source-controlled).
+*.sqlite3
+*.sqlite3-*
+*.xcresult/

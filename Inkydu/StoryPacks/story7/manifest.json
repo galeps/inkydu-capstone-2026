@@ -1,0 +1,11 @@
+{
+  "schemaVersion": 1,
+  "id": "story7",
+  "title": "It's Mountain Music to My Ears",
+  "contentFile": "content.json",
+  "coverImageName": "story7_page1",
+  "isAvailable": true,
+  "sortOrder": 6,
+  "speechReplacements": {},
+  "huntTargets": {}
+}

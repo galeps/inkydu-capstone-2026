@@ -1,3 +1,7 @@
+> Historical design/snapshot: see [current release readiness](RELEASE_READINESS.md) and
+> [story-pack format](STORY_PACK_FORMAT.md). Live agent answers described below have
+> been replaced by locally selected approved templates; remote audio output is disabled.
+
 # ElevenLabs Privacy & Safety Configuration
 
 Every value below was read back from the live agent (`agent_7401kzg76kqzerxtye368ndspaw9`)

@@ -1,6 +1,7 @@
 import Combine
 import ElevenLabs
 import Foundation
+import LiveKit
 
 enum ConnectionReadinessError: LocalizedError {
     case timedOut
@@ -25,6 +26,8 @@ enum ConnectionReadinessError: LocalizedError {
 /// updating; nothing else in the app imports `ElevenLabs` directly.
 @MainActor
 final class ElevenLabsConversationProvider: ObservableObject, InkyduLiveConversationProvider {
+    static let captureEngineAvailability = AudioEngineAvailability(isInputAvailable: true, isOutputAvailable: false)
+    var isReady: Bool { connectionState == .active }
     @Published private(set) var connectionState: LiveConversationConnectionState = .idle
     @Published private(set) var agentState: LiveConversationAgentState = .listening
 
@@ -49,13 +52,20 @@ final class ElevenLabsConversationProvider: ObservableObject, InkyduLiveConversa
     private let errorSubject = PassthroughSubject<String, Never>()
     private var conversation: Conversation?
     private var cancellables: Set<AnyCancellable> = []
-    private let connectionMode: ElevenLabsConnectionMode
+    private let connectionMode: ElevenLabsConnectionMode?
 
-    init(connectionMode: ElevenLabsConnectionMode = .current) {
+    init(connectionMode: ElevenLabsConnectionMode? = nil) {
         self.connectionMode = connectionMode
     }
 
     func prepare(context: StoryConversationContext) async throws {
+        // Enforce template-only speech BEFORE the SDK can connect or subscribe.
+        // Disabling its output device closes the race where a remote answer could
+        // play before a transcript callback tears the conversation down. Local
+        // AVAudioPlayer/AVSpeechSynthesizer narration uses a separate output path.
+        try AudioManager.shared.setEngineAvailability(
+            Self.captureEngineAvailability
+        )
         connectionState = .connecting
 
         // Callbacks are registered on the config BEFORE the conversation is created —
@@ -66,26 +76,26 @@ final class ElevenLabsConversationProvider: ObservableObject, InkyduLiveConversa
         // previous approach) left exactly that window open.
         let config = ConversationConfig(
             onAgentReady: { [weak self] in
-                Task { @MainActor in
+                Task { @MainActor [weak self] in
                     self?.agentReadySubject.send(())
                 }
             },
             onError: { [weak self] error in
-                Task { @MainActor in
+                Task { @MainActor [weak self] in
                     self?.errorSubject.send(error.localizedDescription)
                 }
             },
             onUserTranscript: { [weak self] text, _ in
                 let cleaned = text.trimmingCharacters(in: .whitespacesAndNewlines)
                 guard !cleaned.isEmpty else { return }
-                Task { @MainActor in
+                Task { @MainActor [weak self] in
                     self?.userTranscriptSubject.send(cleaned)
                 }
             }
         )
 
         let conversation: Conversation
-        switch connectionMode {
+        switch connectionMode ?? .current {
         case .publicAgent(let agentID):
             // No backend, no signed URL, no key on device — safe only because this
             // agent has enable_auth: false (verified live; see

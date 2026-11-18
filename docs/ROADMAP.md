@@ -1,3 +1,7 @@
+> Historical design/snapshot: see [current release readiness](RELEASE_READINESS.md) and
+> [story-pack format](STORY_PACK_FORMAT.md). Live agent answers described below have
+> been replaced by locally selected approved templates; remote audio output is disabled.
+
 # Roadmap
 
 Seven phases, P0a → P0b → P1 → P3 → P2 → P4 → P5. Each phase is exactly one reviewable

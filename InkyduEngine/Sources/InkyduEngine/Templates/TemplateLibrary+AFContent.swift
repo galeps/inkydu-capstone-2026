@@ -18,16 +18,16 @@ extension TemplateLibrary {
                 "That's okay. I'm right here with you."
             ],
             TemplateKey(move: .affirmationMove, context: .topic(.loud)): [
-                "Yes, they were loud!"
+                "Yes, they were loud!", "You got it!", "Yes, that's right!"
             ],
             TemplateKey(move: .affirmationMove, context: .topic(.carrots)): [
-                "Yes, they pulled carrots!"
+                "Yes, they pulled carrots!", "Nice work!", "You got it!"
             ],
             TemplateKey(move: .affirmationMove, context: .topic(.pig)): [
-                "Yes, it was Oinky!"
+                "Yes, it was Oinky!", "Yes, that's right!", "Great job!"
             ],
             TemplateKey(move: .affirmationMove, context: .topic(.friends)): [
-                "Yes, they became friends!"
+                "Yes, they became friends!", "You got it!", "Nice work!"
             ]
         ]
     }

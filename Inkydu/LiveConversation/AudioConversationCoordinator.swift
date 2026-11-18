@@ -236,7 +236,7 @@ final class AudioConversationCoordinator: ObservableObject {
         ) { [weak self] notification in
             guard let typeValue = notification.userInfo?[AVAudioSessionInterruptionTypeKey] as? UInt,
                   let type = AVAudioSession.InterruptionType(rawValue: typeValue) else { return }
-            Task { @MainActor in
+            Task { @MainActor [weak self] in
                 self?.handleInterruption(type)
             }
         }
@@ -245,7 +245,7 @@ final class AudioConversationCoordinator: ObservableObject {
             object: nil,
             queue: .main
         ) { [weak self] _ in
-            Task { @MainActor in
+            Task { @MainActor [weak self] in
                 self?.refreshDiagnostic()
             }
         }

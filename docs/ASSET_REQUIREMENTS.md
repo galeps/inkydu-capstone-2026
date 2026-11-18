@@ -1,3 +1,11 @@
+> Owner decision — November 14, 2026: retain the existing blue penguin as Inkydu,
+> the mascot and app-wide helper/guide. No replacement artwork is requested.
+> Any generated alternatives are unused drafts, not approved app assets.
+> The specifications below are historical reference for a possible future asset swap.
+
+> November 13 update: filenames have been cleaned up; the images remain placeholder art.
+> No official artwork was supplied or substituted in this update.
+
 # Asset Requirements
 
 All mascot/character art currently in the repo is a placeholder (`docs/DECISIONS.md` #4).
@@ -11,9 +19,9 @@ mechanical file replacement — same `.imageset` names, same file structure, no 
 |---|---|---|
 | Reference image | `docs/inkydu_character_reference.jpg` | 798×838 JPEG, no alpha channel |
 | Mascot | `Inkydu/Assets.xcassets/inkyduMascot.imageset/InkyduMascotNoBackground.png` | 1024×1024 PNG, RGBA (has transparency already) |
-| Mouth open | `Inkydu/Assets.xcassets/inkyduMouthOpen.imageset/ChatGPT Image Apr 21, 2026, 08_42_15 PM.png` | AI-generated placeholder — note the file is literally still named for the tool that produced it |
-| Mouth closed | `Inkydu/Assets.xcassets/inkyduMouthClosed.imageset/ChatGPT Image Apr 21, 2026, 08_40_54 PM.png` | AI-generated placeholder, same as above |
-| Launch image | `Inkydu/Assets.xcassets/inkyduLaunch.imageset/Launch Inkydu.png` | 692×1378 PNG |
+| Mouth open | `Inkydu/Assets.xcassets/inkyduMouthOpen.imageset/inkydu-mouth-open.png` | Placeholder art; neutral filename |
+| Mouth closed | `Inkydu/Assets.xcassets/inkyduMouthClosed.imageset/inkydu-mouth-closed.png` | Placeholder art; neutral filename |
+| Launch image | `Inkydu/Assets.xcassets/inkyduLaunch.imageset/inkydu-launch.png` | 692×1378 PNG |
 | App icon | `Inkydu/Assets.xcassets/AppIcon.appiconset/InkyduMascot.jpg` | 1024×1024 baseline JPEG, no alpha |
 
 None of these are final art. The mouth-frame filenames in particular are a visible tell —
