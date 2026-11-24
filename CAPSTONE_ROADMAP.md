@@ -1,10 +1,18 @@
-# Current implementation status — November 18, 2026
+# Current implementation status — November 23, 2026
 
 Track 1 implementation and local verification are complete: 65 engine tests and
-108 app tests pass. The numbered worksheet mapping is documented in
+108 app tests passed at that checkpoint; the Track 2 update passes 111 app tests.
+The numbered worksheet mapping is documented in
 [Track 1 completion](docs/TRACK1_COMPLETION.md). The owner now requests sharing on
 a feature branch for team review, leaving `main` unchanged. Remote CI results are
 pending publication.
+
+Track 2's local content/polish work is documented by worksheet number in
+[Track 2 status](docs/TRACK2_STATUS.md). The unsigned arm64 iOS Release build,
+enabled-page alignment, asset budgets, and five packaged privacy manifests pass
+local checks. Physical baseline/accessibility acceptance, provider privacy evidence,
+and Apple account/submission inputs remain outstanding. The owner confirmed these
+inputs are not ready and requested completing everything possible locally.
 
 The original roadmap below describes the starting snapshot. See
 [release readiness](docs/RELEASE_READINESS.md) for current implemented work, test evidence,

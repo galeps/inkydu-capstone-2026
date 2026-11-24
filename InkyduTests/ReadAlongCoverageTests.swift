@@ -6,6 +6,29 @@ import UIKit
 /// for all three supported stories (not just Goldilocks), and Goldilocks' normal text
 /// must render as dark ink regardless of system Dark Mode.
 final class ReadAlongCoverageTests: XCTestCase {
+    @MainActor
+    func testAccessibleCaptionKeepsCurrentSentenceAcrossWordGaps() async {
+        let words = [WordTiming(word: "First.", start: 0, end: 1),
+                     WordTiming(word: "Next", start: 2, end: 3),
+                     WordTiming(word: "sentence!", start: 4, end: 5)]
+        func caption(_ time: Double) -> String {
+            ReadAlongTextView(text: "First. Next sentence!", timings: words,
+                              currentPlaybackTime: time).visibleSentenceText
+        }
+        XCTAssertEqual(caption(-1), "First.")
+        XCTAssertEqual(caption(1.5), "First.")
+        XCTAssertEqual(caption(2.5), "Next sentence!")
+        XCTAssertEqual(caption(3.5), "Next sentence!")
+        XCTAssertEqual(caption(6), "Next sentence!")
+    }
+
+    @MainActor
+    func testAccessibleCaptionWithoutAlignmentUsesApprovedNarration() async {
+        XCTAssertEqual(ReadAlongTextView(text: "A story sentence.", timings: nil,
+                                        currentPlaybackTime: 0).visibleSentenceText,
+                       "A story sentence.")
+    }
+
     func testBunnyfieldReadAlongEnabled() async {
         // "story" is Bunnyfield VS McFluff (StoryCatalog.swift) — 12 pages aligned.
         for pageID in 1...12 {

@@ -1,4 +1,45 @@
-# Development UI capture
+# App UI captures
+
+## Track 2 export — November 23, 2026
+
+`store/` contains native-resolution captures from the actual Debug app on iPhone
+17 Pro Max and iPad Pro 13-inch (M5), not mockups. Each device set shows library,
+Goldilocks read-along/Ask Inkydu, Bunnyfield, Mountain Music, and the authored
+find-Oinky highlight. Portrait library screens remain portrait; story screens are
+exported landscape by rotating the simulator's backing raster when necessary.
+No artwork, text, or controls are composited; nothing is resized or cropped.
+
+Phone exports are 1320×2868 (library) / 2868×1320 (story). iPad exports are
+2064×2752 / 2752×2064. These match the current
+[Apple screenshot specifications](https://developer.apple.com/help/app-store-connect/reference/app-information/screenshot-specifications).
+`manifest.json` records simulator IDs, book/page, build version, capture time, and
+whether the source was uncommitted. Review image/content rights and compare against
+the final Release build before uploading. These files have not been uploaded.
+An app preview video is optional and is not supplied by this export.
+
+`accessibility/` contains AX5 layout review captures, not Store screenshot candidates.
+They do not certify physical-device VoiceOver/Reduce Motion acceptance.
+
+Reproduce from a built Debug app (the script rejects a Release bundle):
+
+```sh
+python3 scripts/capture-screenshots.py --app /path/to/Debug-iphonesimulator/Inkydu.app
+python3 scripts/capture-screenshots.py --app /path/to/Debug-iphonesimulator/Inkydu.app \
+  --accessibility --output docs/screenshots/accessibility
+```
+
+The default simulators are those listed above. Override `--iphone` / `--ipad` for
+another local ID with the same pixel dimensions. Text size is restored after capture.
+On iPadOS 26, first select **Settings → Multitasking & Gestures → Full Screen Apps**
+on the simulator. Windowed Apps captures include the Home Screen and are unsuitable
+for this set. Review every export visually; dimensions alone cannot detect this.
+This setup was selected through a temporary XCTest UI driver during this run;
+no physical device settings were changed. Windowed iPadOS 26 operation is not
+covered by these full-screen captures or the iPhone 11/iPad 7 baseline acceptance.
+Preview hooks use the production views and authored story targets while suppressing
+narration, microphone input, and network calls. No paid assets are generated.
+
+## Earlier development captures
 
 `goldilocks-iphone17.png` is captured from the actual final Debug app build on the
 installed iPhone 17 / iOS 26.3 simulator. It shows the caption wrapping beside Ask

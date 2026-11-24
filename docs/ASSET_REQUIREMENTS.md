@@ -3,6 +3,30 @@
 > Any generated alternatives are unused drafts, not approved app assets.
 > The specifications below are historical reference for a possible future asset swap.
 
+## Current art direction and production budget — November 23, 2026
+
+Track 2 item 1 is satisfied within the owner's selected scope: retain the existing
+blue penguin, matching mouth frames, launch image, and opaque icon. The mouth/launch
+filenames are neutral. Do not create a new mascot or add Oinky to unrelated artwork.
+Maintain the cream story background, whole-spread aspect-fit presentation, and
+bottom-trailing penguin. The old "official artwork expected" text below is historical,
+not a replacement request or a release blocker. Artwork rights still need owner review.
+
+Story spreads use opaque JPEG, maximum 2048 pixels on the longest edge, conversion
+quality 0.88, maximum 768 KiB per file and average at most 450 KiB. The current 51
+spreads total 20,287 KiB (about 72% smaller than the original PNGs). At 2048×2048,
+a single RGBA decode is bounded at 16 MiB; actual app memory must still be measured
+on baseline hardware. Do not infer resident memory from compressed file sizes.
+
+For a new illustration, keep the original outside the asset catalog, run
+`swift scripts/optimize-assets.swift` to preview, then `--apply` after inspecting the
+output. The converter skips transparent art and never recompresses existing JPEGs.
+Run `swift scripts/audit-assets.swift` (or `--json`) to enforce budgets and icon
+dimensions/opacity. Compare the source/output at device size and zoomed text/detail
+before accepting new assets. No further compression was applied to existing artwork.
+
+## Historical future-swap reference
+
 > November 13 update: filenames have been cleaned up; the images remain placeholder art.
 > No official artwork was supplied or substituted in this update.
 

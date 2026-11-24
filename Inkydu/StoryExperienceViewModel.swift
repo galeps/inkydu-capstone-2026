@@ -252,6 +252,14 @@ final class StoryExperienceViewModel: ObservableObject {
         currentPage = controller.currentPage
         narrationManager.stop()
     }
+
+    /// Layout preview only: uses the actual authored target and production hint view.
+    /// Does not speak, open a microphone, or advance the scene reducer.
+    func debugPreviewHuntHint() {
+        guard let target = currentPage?.hunt else { return }
+        huntTarget = target
+        isHuntHintVisible = true
+    }
     #endif
 
     // whether the back nav control should be enabled — restored per the "restore

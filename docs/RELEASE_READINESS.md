@@ -1,4 +1,4 @@
-# Release readiness — November 14, 2026
+# Release readiness — November 23, 2026
 
 This is an engineering status report, not an assertion of App Store acceptance,
 COPPA/FERPA compliance, or verified physical-device audio performance.
@@ -49,12 +49,12 @@ COPPA/FERPA compliance, or verified physical-device audio performance.
 | Provider privacy | Reverify live recording/transcript/PII deletion and actual zero-retention behavior. Historical provider settings are documented in `ELEVENLABS_PRIVACY_CONFIGURATION.md`; this session did not access or change that account. |
 | App privacy disclosure | App manifest declares no tracking and no direct required-reason API use. The cached ElevenLabs and LiveKit SDKs both already contain `PrivacyInfo.xcprivacy` with system-boot-time reasons. Review the final archive's privacy report and actual provider processing before filling the collection disclosures/nutrition label. Collection declarations are intentionally not invented here. |
 | Wider deployment | Device enrollment, session issuance, revocation, rate limits, Keychain storage, and the release private-agent path are implemented. Provision HTTPS hosting, a private agent, server secrets, and a private persistent auth volume; enroll physical installations and verify provider processing. SQLite deployment supports one host with shared local storage; multiple hosts need a shared transactional store. No live deployment was performed. |
-| Store submission | Listing draft is in `APP_STORE_LISTING_DRAFT.md`. Final screenshots/previews, privacy/support URLs, age/category disclosures, signing, review notes, and submission require the owner's account and review. No app was uploaded or submitted. |
+| Store submission | Listing draft is in `APP_STORE_LISTING_DRAFT.md`. Native phone/13-inch iPad screenshot candidates and reviewer notes are prepared. Final approval, privacy/support URLs, age/category disclosures, signing, and submission require the owner's account and review. No app was uploaded or submitted. |
 
 ## Local verification
 
 - Engine: 65 tests passed on this Mac after the Track 1 reducer and pack-validation update.
-- iOS: 108 tests passed on the installed iPhone simulator after the Track 1 update.
+- iOS: 111 tests passed on iPhone 17 Pro Max / iOS 26.3 after the Track 2 update.
   Coverage includes each verified hunt page, engine-owned retry/reveal/choice policy,
   microphone readiness timing, interrupted narration, safety bypass, and stale work.
   The earlier 91-test baseline also passed on the iPad (A16) simulator. No real
@@ -77,8 +77,9 @@ COPPA/FERPA compliance, or verified physical-device audio performance.
   and `git diff --check` passed.
 
 GitHub Actions itself has not been run from this workspace, and no branch was pushed.
-The connected GitHub account reports read permission but no push permission on this
-repository; local `gh` credentials are invalid. The owner has chosen to keep work local, so remote CI verification is deferred. Simulator coverage is not physical-device audio or accessibility acceptance.
+GitHub login was verified November 18; account `galeps` has read-only repository access.
+The owner now requests feature-branch sharing, leaving main unchanged; write access
+remains outstanding. Simulator coverage is not physical-device audio or accessibility acceptance.
 Prerecorded narration preserves its playback position through local template replies.
 If on-device speech synthesis was in use, it restarts the interrupted line because the
 synthesizer is stopped before microphone handoff.
@@ -138,3 +139,24 @@ The final unsigned Release build also passed after the cancellation/replay guard
 All results are local. GitHub execution remains deferred by owner instruction; physical
 microphone/accessibility acceptance and the existing 44 missing Sarah recordings remain
 separate Track 2/account/content work. No additional artwork was installed or requested.
+
+## November 23, 2026 — Track 2 local work
+
+See [the numbered Track 2 report](TRACK2_STATUS.md). Large-text captions and dialogs
+scroll, full library titles wrap, Ask Inkydu has dark text and semantic disabled
+state, playback targets meet 44pt, landscape phone controls clear the notch, and
+VoiceOver receives stable sentence labels and isolated modal content. The hunt
+fallback mascot is a real button; active hunts reserve clear illustration space above
+the controls, and AX page arrows stay above the caption. Existing artwork and Reduce Motion behavior remain.
+
+All 111 app tests pass. An unsigned arm64 iOS Release build (iOS 17 target) succeeds.
+`check-track2.sh` passes on that actual device bundle: all 51 enabled pages have
+matching alignments, 51 illustrations meet the new size budgets, and all five app/SDK
+privacy manifests are packaged with no structural issues. No device was installed.
+Native phone/13-inch iPad screenshot candidates and AX5 review captures are prepared;
+see `screenshots/README.md`. No screenshots or app were uploaded.
+
+The owner confirmed baseline devices and account/privacy setup are not ready.
+Physical audio/memory/VoiceOver acceptance, the 44 Sarah recordings, current provider
+retention evidence, owner privacy/support URLs and rights review, signed archive
+validation, and Store submission remain explicit outstanding inputs.

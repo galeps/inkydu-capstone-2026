@@ -31,3 +31,9 @@ acceptance remains required for audio changes. Backend setup/tests are in
 Run all local Track 1 checks with `bash scripts/check-track1.sh`. The
 [numbered completion report](docs/TRACK1_COMPLETION.md) maps implementation and
 verification to the original worksheet. No GitHub push is required.
+
+Track 2's local content/polish work and remaining account/device acceptance are mapped
+by worksheet number in [Track 2 status](docs/TRACK2_STATUS.md). Run its read-only
+resource checks with `bash scripts/check-track2.sh /path/to/Inkydu.app`.
+Native phone/iPad screenshots and capture instructions are in
+[screenshots](docs/screenshots/README.md).
