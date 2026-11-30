@@ -8,9 +8,13 @@
 Track 2 item 1 is satisfied within the owner's selected scope: retain the existing
 blue penguin, matching mouth frames, launch image, and opaque icon. The mouth/launch
 filenames are neutral. Do not create a new mascot or add Oinky to unrelated artwork.
-Maintain the cream story background, whole-spread aspect-fit presentation, and
+Maintain the whole-spread aspect-fit presentation and
 bottom-trailing penguin. The old "official artwork expected" text below is historical,
 not a replacement request or a release blocker. Artwork rights still need owner review.
+
+November 30 update: the screen backdrop now uses a static, blurred and slightly
+dimmed copy of the current spread; cream is the fallback when art is absent. This
+adopts the ZIP feature without changing the selected illustrations or hunt layout.
 
 Story spreads use opaque JPEG, maximum 2048 pixels on the longest edge, conversion
 quality 0.88, maximum 768 KiB per file and average at most 450 KiB. The current 51

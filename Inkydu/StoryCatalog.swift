@@ -52,4 +52,27 @@ enum StoryArtwork {
               let url = bundle.url(forResource: name, withExtension: nil) else { return nil }
         return UIImage(contentsOfFile: url.path)
     }
+
+    private static let backdropCache = NSCache<NSString, UIImage>()
+
+    /// A tiny downsampled copy of an illustration for the blurred full-screen backdrop
+    /// behind the aspect-fit story page. Kept small on purpose: upscaling it is already
+    /// soft, so the view's blur stays cheap, and it costs kilobytes rather than a second
+    /// full-size bitmap on memory-constrained baseline devices.
+    static func backdrop(named name: String, bundle: Bundle = .main) -> UIImage? {
+        let key = name as NSString
+        if let cached = backdropCache.object(forKey: key) { return cached }
+        guard let image = image(named: name, bundle: bundle),
+              image.size.width > 0, image.size.height > 0 else { return nil }
+        let width: CGFloat = 96
+        let size = CGSize(width: width, height: (width * image.size.height / image.size.width).rounded(.up))
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let small = UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: size))
+        }
+        backdropCache.setObject(small, forKey: key)
+        return small
+    }
 }

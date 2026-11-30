@@ -566,16 +566,35 @@ struct StoryScreen: View {
 
             ZStack {
                 ZStack {
-                    // Soft storybook-toned background, not stark white/black — this is what
-                    // shows in the letterbox bars around an aspect-fit illustration.
+                    // Storybook-toned fallback for a page with no illustration.
                     Color(red: 0.98, green: 0.94, blue: 0.86).ignoresSafeArea()
+
+                    // Fill the space around the whole spread with a static, softly
+                    // blurred copy of the same art. It never intercepts hunt taps or
+                    // appears as another VoiceOver element.
+                    if let imageName = page.imageName, !imageName.isEmpty,
+                       let backdrop = StoryArtwork.backdrop(named: imageName) {
+                        Color.clear
+                            .overlay {
+                                Image(uiImage: backdrop)
+                                    .resizable()
+                                    .interpolation(.medium)
+                                    .scaledToFill()
+                                    .blur(radius: 18, opaque: true)
+                                    .overlay(Color.black.opacity(0.15))
+                            }
+                            .clipped()
+                            .ignoresSafeArea()
+                            .accessibilityHidden(true)
+                            .allowsHitTesting(false)
+                    }
 
                     // "Full-bleed" here means the illustration dominates the screen with zero
                     // competing chrome, NOT literal edge-to-edge cropping — see CLAUDE.md's
-                    // invariant 4 note for why. Story spreads are ~2.5:1 landscape; cropping to
-                    // fill a portrait-locked frame (the old .scaledToFill()) cut away ~60% of
-                    // each spread's width, which would put a hidden Oinky Hunt (P2) subject
-                    // off-screen entirely. Aspect-fit shows the whole spread on every device.
+                    // invariant 4 note for why. The books have different aspect ratios;
+                    // filling the screen would crop printed text or edge hunt targets.
+                    // Only the backdrop fills; the actual spread stays aspect-fit and
+                    // active hunts retain their separate control footer.
                     if let imageName = page.imageName, !imageName.isEmpty {
                         Image(uiImage: StoryArtwork.image(named: imageName) ?? UIImage())
                             .resizable()

@@ -24,6 +24,11 @@ enum AudioConversationMode: Equatable {
 /// -3001", even with no other app code touching the session). This coordinator now
 /// disables LiveKit's automatic configuration entirely and drives the session
 /// manually and verifiably through `AudioHardwareController`.
+///
+/// Before changing this ownership model, re-read `docs/VERIFY_REC_AUDIO_FIX.md` (the
+/// history of what was already tried) and run its physical-device checklist; a simulator
+/// or CI pass does not prove the microphone handoff works. Changes here or to the
+/// narration/microphone handoff in `StoryExperienceViewModel.swift` need a second reviewer.
 @MainActor
 final class AudioConversationCoordinator: ObservableObject {
     @Published private(set) var mode: AudioConversationMode = .idle

@@ -33,7 +33,8 @@ public enum TemplateSlot: String, CaseIterable, Codable, Hashable, Sendable {
     case questionRedirect
     case revealAnswer
     case genericRedirect
-    // CM / VM / PM — thin, non-topic, non-scene-grounded placeholders. See docs/ROADMAP.md P2.
+    // CM / VM / PM — thin, non-topic, non-scene-grounded fallbacks. Scene-grounded lines
+    // use the story-specific slots below (e.g. the bunnyfield* comment beats).
     case comprehensionGeneric
     case vocabularyGeneric
     case predictionGeneric

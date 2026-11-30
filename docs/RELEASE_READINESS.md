@@ -1,4 +1,4 @@
-# Release readiness — November 23, 2026
+# Release readiness — November 30, 2026
 
 This is an engineering status report, not an assertion of App Store acceptance,
 COPPA/FERPA compliance, or verified physical-device audio performance.
@@ -160,3 +160,21 @@ The owner confirmed baseline devices and account/privacy setup are not ready.
 Physical audio/memory/VoiceOver acceptance, the 44 Sarah recordings, current provider
 retention evidence, owner privacy/support URLs and rights review, signed archive
 validation, and Store submission remain explicit outstanding inputs.
+
+## November 30, 2026 — selective ZIP integration
+
+The ZIP's static blurred story backdrop is integrated into the current Track 2
+screen. A cached 96-pixel-wide copy of the page supplies the backdrop; the foreground
+spread stays aspect-fit, with the separate hunt control footer and large-text/modal
+accessibility behavior retained. Background art neither receives taps nor appears
+in VoiceOver. No new illustrations, recordings, dependencies, or spoken lines were added.
+
+The ZIP's stale architecture comments were corrected and its audio review/checklist
+clarifications adopted. Audio-session ownership and executable audio code did not
+change. Physical baseline memory/audio/accessibility acceptance and the account,
+privacy, and recording inputs above remain outstanding.
+
+Verification of the integrated build: all **111 app tests pass**
+(`/private/tmp/Inkydu-Backdrop-20261130.xcresult`), and the unsigned arm64 iOS
+Release build succeeds. Phone and full-screen 13-inch iPad captures were refreshed,
+including AX5 read-along/hunt layouts. No physical-device performance claim is made.

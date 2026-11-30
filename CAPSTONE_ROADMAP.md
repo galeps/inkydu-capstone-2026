@@ -1,4 +1,4 @@
-# Current implementation status — November 23, 2026
+# Current implementation status — November 30, 2026
 
 Track 1 implementation and local verification are complete: 65 engine tests and
 108 app tests passed at that checkpoint; the Track 2 update passes 111 app tests.
@@ -33,6 +33,15 @@ Four unfinished books, mascot replacement, and additional Oinky artwork are defe
 or removed by the owner's scope clarification below.
 No credentials, review approvals, physical-device results, or store publication were
 assumed or fabricated.
+
+Shared / either-person review update — November 30, 2026: audio-session ownership
+is unchanged. The coordinator's documentation points to `VERIFY_REC_AUDIO_FIX.md`
+and calls for a second reviewer on handoff changes. The physical checklist names the
+files that trigger a rerun. Cross-review remains required when publishing a PR that
+touches `StoryExperienceViewModel.swift` or the audio coordinator.
+
+The ZIP's blurred story backdrop has been integrated with the local Track 2 layout;
+the whole spread, clear hunt footer, and accessibility fixes remain in place.
 
 ---
 

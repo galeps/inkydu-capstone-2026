@@ -1,11 +1,13 @@
-/// Net new — today's app does no real comprehension/vocabulary/prediction dialogic moves
-/// (that prompt content lives in story data, not `TeacherResponses.swift`, and stays
-/// app/`StoryModels`-owned through P1). These are thin, non-scene-grounded placeholders
-/// sourced from `docs/Inkydu_Safety_Reference_for_head_Start.md` §1's copy-ready examples,
-/// stocked only so every `TeacherMoveID` has content for the exhaustive test and for
-/// `MoveSelector` to always resolve to a populated bucket. Flagged in the PR as thin/
-/// placeholder pending `docs/ROADMAP.md` P2's `SceneFSM` giving these moves real
-/// scene-grounded material.
+/// Comprehension / vocabulary / prediction content. Scheduled story questions themselves
+/// live in each story pack's `content.json`, not here.
+///
+/// - The `bunnyfield*` slots are scene-grounded comment beats, referenced by the Bunnyfield
+///   story pack's pages (see `StoryDocument`'s comment-beat mapping and
+///   `docs/BUNNYFIELD_INTERACTIONS.md`).
+/// - The `*Generic` slots remain thin, non-scene-grounded fallbacks sourced from
+///   `docs/Inkydu_Safety_Reference_for_head_Start.md` §1's copy-ready examples, so every
+///   `TeacherMoveID` has content for the exhaustive test and `MoveSelector` always
+///   resolves to a populated bucket.
 extension TemplateLibrary {
     static func cmVmPmContent() -> [TemplateKey: [String]] {
         [

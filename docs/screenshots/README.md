@@ -1,5 +1,12 @@
 # App UI captures
 
+## Background integration — November 30, 2026
+
+Story captures now include the ZIP's blurred page backdrop, integrated with our
+Track 2 controls and clear hunt footer. Library captures retain their earlier UI;
+the manifests record which capture batch each image came from. Accessibility
+exports continue to show the largest text size. These remain local review materials.
+
 ## Track 2 export — November 23, 2026
 
 `store/` contains native-resolution captures from the actual Debug app on iPhone

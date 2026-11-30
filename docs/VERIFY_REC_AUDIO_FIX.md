@@ -18,7 +18,10 @@ step below passes on the real device.
 
 ## Prerequisites
 
-- A build from this branch (`fix/definitive-livekit-audio`) installed via TestFlight.
+- A current build containing this fix (it originally landed on `fix/definitive-livekit-audio`)
+  installed via TestFlight. Re-run this checklist for any change that touches
+  `AudioConversationCoordinator.swift`, `AudioHardwareController.swift`, or the narration/
+  microphone handoff in `StoryExperienceViewModel.swift`.
 - The iPad used for the original physical failure report.
 
 ## Steps
