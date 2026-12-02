@@ -1,6 +1,7 @@
 import AVFoundation
 import Combine
 import Foundation
+import InkyduEngine
 
 /// Single, unified definition of what the child perceives at any moment — the fix for
 /// "separate conflicting definitions of what listening means" (final-ux-stabilization
@@ -129,6 +130,14 @@ final class StoryExperienceViewModel: ObservableObject {
     // means "not showing." Fed into the exact same deterministic evaluation path as a
     // spoken answer (see selectFallbackChoice).
     @Published private(set) var fallbackChoices: [String] = []
+    @Published private(set) var huntTarget: HuntTarget?
+    @Published private(set) var isHuntHintVisible = false
+    @Published private(set) var isHuntFallback = false
+    private var sceneTask: Task<Void, Never>?
+    private var pendingSceneReply: InkyduTurnPlan?
+    private var guideTask: Task<Void, Never>?
+    private var audioResetTask: Task<Void, Never>?
+    private var playbackGeneration = UUID()
 
     private enum ListeningPhase: Equatable {
         case idle
@@ -169,18 +178,13 @@ final class StoryExperienceViewModel: ObservableObject {
 
     private let aiTeacherService = AITeacherService()
     private let liveConversationProvider: InkyduLiveConversationProvider
-    private let maxAnswerAttempts = 2
     private let childTurnPolicy: ChildTurnPolicy
 
-    private var autoAdvanceTask: Task<Void, Never>?
-    private var retryListeningTask: Task<Void, Never>?
     private var agentMouthToggleTask: Task<Void, Never>?
-    private var answerAttempts: [String: Int] = [:]
     private var sessionProfile = StorySessionProfile()
     private var cancellables: Set<AnyCancellable> = []
     private var hasHeardAgentSpeakThisTurn = false
     private var currentStoryFileName: String?
-    private var unclearAttempts: [String: Int] = [:]
     // Every listening turn (scheduled question or its mid-quiz question detour) gets a
     // fresh UUID. Any async callback (transcript arrival, timeout, agent-ready, error)
     // checks its captured id against this before touching UI/audio state — a stale
@@ -200,6 +204,7 @@ final class StoryExperienceViewModel: ObservableObject {
     // resolving, silently flip `AudioConversationCoordinator.mode` back to
     // `.elevenLabsConversation` after teardown already completed.
     private var askInkyduSessionID: UUID?
+    private var askWasNarrating = false
 
     // init sets up bindings. `liveConversationProvider` has no default value: a
     // default expression that constructs `ElevenLabsConversationProvider()` (a
@@ -216,9 +221,10 @@ final class StoryExperienceViewModel: ObservableObject {
     init(
         liveConversationProvider: InkyduLiveConversationProvider,
         childTurnPolicy: ChildTurnPolicy = .default,
-        audioHardware: AudioHardwareController
+        audioHardware: AudioHardwareController,
+        narrationManager: NarrationManager? = nil
     ) {
-        let narrationManager = NarrationManager()
+        let narrationManager = narrationManager ?? NarrationManager()
         self.narrationManager = narrationManager
         self.liveConversationProvider = liveConversationProvider
         self.childTurnPolicy = childTurnPolicy
@@ -245,6 +251,14 @@ final class StoryExperienceViewModel: ObservableObject {
         while controller.currentPageIndex > index { controller.goToPreviousPage() }
         currentPage = controller.currentPage
         narrationManager.stop()
+    }
+
+    /// Layout preview only: uses the actual authored target and production hint view.
+    /// Does not speak, open a microphone, or advance the scene reducer.
+    func debugPreviewHuntHint() {
+        guard let target = currentPage?.hunt else { return }
+        huntTarget = target
+        isHuntHintVisible = true
     }
     #endif
 
@@ -356,6 +370,34 @@ final class StoryExperienceViewModel: ObservableObject {
         return nil
     }
 
+    /// Navigation help uses local approved lines. It never connects or opens a mic.
+    /// Story-screen questions continue through the existing Ask Inkydu flow.
+    func tapGuide(_ context: InkyduGuideContext) {
+        guard appStage != .story else { return }
+        guideTask?.cancel()
+        if narrationManager.isSpeaking {
+            narrationManager.stop()
+            return
+        }
+        let generation = playbackGeneration
+        let stage = appStage
+        guideTask = Task { @MainActor [weak self] in
+            guard let self else { return }
+            await self.audioResetTask?.value
+            guard !Task.isCancelled, self.playbackGeneration == generation,
+                  self.appStage == stage, self.appStage != .story else { return }
+            let line = InkyduEngine().line(for: context.templateKey)
+            self.narrationManager.speak(line.text, style: .prompt)
+        }
+    }
+
+    func stopGuide() {
+        guideTask?.cancel()
+        guideTask = nil
+        guard appStage != .story else { return }
+        narrationManager.stop()
+    }
+
     // opens library screen
     func openLibrary() {
         stopAllAudioAndTasks()
@@ -373,6 +415,7 @@ final class StoryExperienceViewModel: ObservableObject {
         stopAllAudioAndTasks()
         currentStoryFileName = fileName
         controller.loadStoryJSON(named: fileName)
+        narrationManager.speechReplacements = controller.speechReplacements
         controller.startStory()
         currentPage = controller.currentPage
 
@@ -385,8 +428,6 @@ final class StoryExperienceViewModel: ObservableObject {
 
         showReadyPopup = true
         bubbleText = TeacherResponses.responseReadyToRead()
-        answerAttempts.removeAll()
-        unclearAttempts.removeAll()
         sessionProfile = StorySessionProfile()
         appStage = .story
         refreshCharacterMode()
@@ -403,23 +444,19 @@ final class StoryExperienceViewModel: ObservableObject {
         playCurrentPageFromStart(resetAttempts: true)
     }
 
-    // toggles mic mute
     func toggleMicrophoneMuted() {
         isMicrophoneMuted.toggle()
-
-        if isMicrophoneMuted {
-            if listeningPhase != .idle {
-                activeInteractionID = nil
-                Task { @MainActor in
-                    await self.endScheduledListening()
-                }
+        if isMicrophoneMuted, listeningPhase != .idle {
+            activeInteractionID = nil
+            sceneTask?.cancel()
+            let previousReset = audioResetTask
+            audioResetTask = Task { @MainActor [conversationCoordinator] in
+                await previousReset?.value
+                await conversationCoordinator.enterLocalPlayback()
             }
-
-            bubbleText = TeacherResponses.responseMutedPrompt()
-        } else {
-            resumeListeningFlowIfNeeded()
+            listeningPhase = .idle
         }
-
+        sendScene(isMicrophoneMuted ? .muted : .unmuted)
         refreshCharacterMode()
     }
 
@@ -432,8 +469,14 @@ final class StoryExperienceViewModel: ObservableObject {
 
         if narrationManager.isPaused {
             narrationManager.resume()
+            let token = controller.scene.token
+            sceneTask = Task { @MainActor [weak self] in
+                await self?.waitForSceneSpeechDeadline(token: token)
+            }
         } else if narrationManager.isSpeaking {
-            cancelPendingTasks()
+            // Preserve the active target while pausing a hunt prompt; its resumed
+            // completion must still be able to start listening for the target.
+            cancelPendingTasks(preservingHunt: huntTarget != nil)
             narrationManager.pause()
         } else {
             replayCurrentPage()
@@ -547,108 +590,24 @@ final class StoryExperienceViewModel: ObservableObject {
             .store(in: &cancellables)
     }
 
-    // plays current page from start
+    // Page navigation resets the engine, then the host performs its narration effect.
     private func playCurrentPageFromStart(resetAttempts: Bool) {
-        guard let page = currentPage else { return }
-
+        guard currentPage != nil else { return }
         stopAllAudioAndTasks()
-        fallbackChoices = []
-        if resetAttempts {
-            answerAttempts[page.id] = 0
-            unclearAttempts[page.id] = 0
-        }
-
-        bubbleText = page.narration
-
-        narrationManager.speak(page.narration, style: .story) { [weak self] in
-            Task { @MainActor in
-                self?.afterNarrationFinished(for: page)
-            }
-        }
+        if resetAttempts { controller.resetScene(canListen: !isMicrophoneMuted) }
+        sendScene(.start)
     }
 
-    // Handles what happens after a page's narration finishes. A page with NO
-    // interaction NEVER opens the microphone, NEVER speaks a hands-free invitation, and
-    // NEVER shows a listening cue — that automatic behavior (physically observed as "I
-    // can listen if you want to talk" firing on ordinary pages) is exactly what
-    // final-ux-stabilization item #1 removes. The story simply continues. A page WITH
-    // an interaction has Sarah ask the actual configured question, then (only after she
-    // completely finishes) listening begins.
-    // Not `private` — see beginListening's doc comment; same test-seam reasoning.
+    // Test/transport seams: report events, without deciding which beat follows.
     func afterNarrationFinished(for page: StoryPage) {
         guard currentPage?.id == page.id else { return }
-
-        guard let interaction = StoryInteractionFactory.resolvedInteraction(for: page) else {
-            scheduleAutoAdvance(for: page.id, after: 3.2)
-            return
-        }
-
-        guard !isMicrophoneMuted else {
-            bubbleText = TeacherResponses.responseMutedPrompt()
-            scheduleAutoAdvance(for: page.id, after: 2.8)
-            return
-        }
-
-        bubbleText = interaction.prompt
-        // Safety ceiling only (invariant 5) — beginListening's own cancelPendingTasks()
-        // supersedes this the instant real listening starts. Generous enough to cover
-        // Sarah asking the question plus the Agent's connect handshake before ever
-        // legitimately firing.
-        scheduleAutoAdvance(for: page.id, after: 40.0)
-
-        narrationManager.speak(interaction.prompt, style: .prompt) { [weak self] in
-            Task { @MainActor in
-                guard let self else { return }
-                guard self.currentPage?.id == page.id else { return }
-                self.beginListening(for: page)
-            }
-        }
+        sendScene(.narrationFinished)
     }
 
-    // Starts listening for a scheduled comprehension answer, using the same live
-    // ElevenLabs conversation as "Ask Inkydu" for audio capture — one primary online
-    // voice pipeline, not two competing microphone systems. Local logic alone decides
-    // correctness, retries, hints, and page progression — the Agent never gets a vote,
-    // except for the mid-quiz "child asked a real question" detour (see
-    // routeTranscript), which the Agent answers live but which never itself advances
-    // the page or grades anything.
-    // Not `private` so InkyduTests can drive the listening pipeline directly via
-    // @testable import, bypassing the need to wait through a page's own narration
-    // audio in every test. Still never called from any production UI code.
     func beginListening(for page: StoryPage) {
         guard currentPage?.id == page.id else { return }
-        guard let interaction = StoryInteractionFactory.resolvedInteraction(for: page) else { return }
-        guard !isMicrophoneMuted else {
-            bubbleText = TeacherResponses.responseMutedPrompt()
-            return
-        }
-
-        cancelPendingTasks()
-        let interactionID = UUID()
-        activeInteractionID = interactionID
-
         narrationManager.stop()
-        bubbleText = interaction.prompt
-        listeningPhase = .preparing
-        refreshCharacterMode()
-
-        let context = buildConversationContext(for: page, mode: .scheduledComprehension)
-
-        Task { @MainActor in
-            let outcome = await self.runListeningAttempt(context: context, interactionID: interactionID)
-            guard self.isCurrentInteraction(interactionID, page: page) else { return }
-
-            switch outcome {
-            case .transcript(let text):
-                await self.routeTranscript(text, for: page, interactionID: interactionID)
-            case .genuineSilence:
-                await self.endScheduledListening()
-                self.handleGenuineSilence(for: page)
-            case .connectionFailed:
-                await self.endScheduledListening()
-                self.handleListeningConnectionFailure(for: page)
-            }
-        }
+        sendScene(.requestListening)
     }
 
     // The core sequencing fix for items #2/#3/#4: prepares to receive the child's
@@ -662,6 +621,8 @@ final class StoryExperienceViewModel: ObservableObject {
         context: StoryConversationContext,
         interactionID: UUID
     ) async -> ListeningOutcome {
+        await audioResetTask?.value
+        guard isCurrentInteraction(interactionID) else { return .connectionFailed }
         do {
             try await conversationCoordinator.enterLiveConversation(context: context)
         } catch {
@@ -674,7 +635,7 @@ final class StoryExperienceViewModel: ObservableObject {
         // onUserTranscript callback on the config before the conversation object even
         // exists), so there is no window where the mic is live but nothing is listening
         // for its output.
-        async let transcriptResult = waitForChildTranscript()
+        let inbox = ChildTranscriptInbox(provider: liveConversationProvider)
 
         do {
             // Never trusts that the category set moments ago by
@@ -688,13 +649,16 @@ final class StoryExperienceViewModel: ObservableObject {
         guard isCurrentInteraction(interactionID) else { return .connectionFailed }
 
         await waitForAgentReady()
+        guard liveConversationProvider.isReady else { return .connectionFailed }
         guard isCurrentInteraction(interactionID) else { return .connectionFailed }
 
         listeningPhase = .listening
         bubbleText = TeacherResponses.responseListeningPrompt()
         refreshCharacterMode()
 
-        if let transcript = await transcriptResult {
+        // The inbox was subscribed before unmute; start the silence ceiling only
+        // after readiness. Slow connection setup must not consume the child's time.
+        if let transcript = await waitForChildTranscript(in: inbox.stream) {
             return .transcript(transcript)
         }
         return .genuineSilence
@@ -705,6 +669,7 @@ final class StoryExperienceViewModel: ObservableObject {
     // exists only to prevent a permanently stuck "preparing" state (invariant 5) — never
     // used as the primary readiness signal.
     private func waitForAgentReady() async {
+        if liveConversationProvider.isReady { return }
         let ceiling = childTurnPolicy.agentReadySafetyCeiling
         await withTaskGroup(of: Void.self) { group in
             group.addTask { @MainActor [liveConversationProvider] in
@@ -730,11 +695,11 @@ final class StoryExperienceViewModel: ObservableObject {
     // child is actually done talking; a transcript arriving is what ends this early.
     // This ceiling only exists so a turn can never be stuck forever if no transcript
     // ever arrives at all.
-    private func waitForChildTranscript() async -> String? {
+    private func waitForChildTranscript(in stream: AsyncStream<String>) async -> String? {
         let ceiling = childTurnPolicy.initialSpeechWaitSafetyCeiling
         return await withTaskGroup(of: String?.self) { group in
-            group.addTask { @MainActor [liveConversationProvider] in
-                for await transcript in liveConversationProvider.latestUserTranscriptPublisher.values {
+            group.addTask {
+                for await transcript in stream {
                     return transcript
                 }
                 return nil
@@ -762,334 +727,21 @@ final class StoryExperienceViewModel: ObservableObject {
         return true
     }
 
-    // Classifies the transcript locally FIRST. A genuine story-related question mid-quiz
-    // (item #10) gets routed to a live, brief Agent answer grounded in current story
-    // context instead of a canned topic redirect — the pending comprehension question is
-    // preserved and re-asked afterward. Local InkyduEngine remains authoritative for
-    // everything else: grading, retries, hints, and page progression.
-    private func routeTranscript(_ transcript: String, for page: StoryPage, interactionID: UUID) async {
-        let cleanedTranscript = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
-
-        guard !cleanedTranscript.isEmpty else {
-            await endScheduledListening()
-            handleGenuineSilence(for: page)
-            return
-        }
-
-        let interaction = StoryInteractionFactory.resolvedInteraction(for: page)
-        let attemptCount = answerAttempts[page.id] ?? 0
-        isThinking = true
-        refreshCharacterMode()
-
-        let plan = await aiTeacherService.planTurn(
-            page: page,
-            childUtterance: cleanedTranscript,
-            sessionProfile: sessionProfile,
-            attemptCount: attemptCount
-        )
-
-        guard isCurrentInteraction(interactionID, page: page) else {
-            isThinking = false
-            await endScheduledListening()
-            return
-        }
-
-        if plan.childIntent == .askQuestion, let interaction, interaction.expectedAnswer != nil {
-            isThinking = false
-            await answerStoryQuestionThenReturnToPendingQuestion(
-                for: page,
-                interaction: interaction,
-                interactionID: interactionID
-            )
-            return
-        }
-
-        await endScheduledListening()
-        unclearAttempts[page.id] = 0
-        fallbackChoices = []
-        isThinking = false
-        refreshCharacterMode()
-        sessionProfile.record(utterance: cleanedTranscript, plan: plan)
-        deliverTurnPlan(plan, for: page, interaction: interaction)
-    }
-
-    // The live conversation is still connected and unmuted from the listening attempt
-    // that just captured this question — the Agent already heard it over the same audio
-    // stream. This does NOT disconnect or re-ask via text: it lets the Agent's own
-    // conversational turn-taking answer naturally, exactly like Ask Inkydu, grounded in
-    // the same story context already sent. Once the Agent finishes speaking, the
-    // session is torn down and the still-pending comprehension question is gently
-    // re-asked. This exchange never counts as an attempt and never advances the page —
-    // local InkyduEngine remains authoritative.
-    private func answerStoryQuestionThenReturnToPendingQuestion(
-        for page: StoryPage,
-        interaction: StoryInteraction,
-        interactionID: UUID
-    ) async {
-        hasHeardAgentSpeakThisTurn = false
-        await waitForAgentToFinishSpeaking()
-
-        guard isCurrentInteraction(interactionID, page: page) else {
-            await endScheduledListening()
-            return
-        }
-
-        await endScheduledListening()
-        guard currentPage?.id == page.id else { return }
-
-        bubbleText = interaction.prompt
-        narrationManager.speak(interaction.prompt, style: .prompt) { [weak self] in
-            Task { @MainActor in
-                guard let self else { return }
-                guard self.currentPage?.id == page.id else { return }
-                self.beginListening(for: page)
-            }
-        }
-    }
-
-    // Waits until the Agent has spoken at least once and returned to listening —
-    // bounded by a safety ceiling (invariant 5: never stall) since the Agent's answer is
-    // meant to be one or two short sentences.
-    private func waitForAgentToFinishSpeaking() async {
-        await withTaskGroup(of: Void.self) { group in
-            group.addTask { @MainActor [liveConversationProvider] in
-                var didHearSpeak = false
-                for await state in liveConversationProvider.agentStatePublisher.values {
-                    if state == .speaking { didHearSpeak = true }
-                    if didHearSpeak, state == .listening { return }
-                }
-            }
-            group.addTask {
-                try? await Task.sleep(nanoseconds: 15_000_000_000)
-            }
-            await group.next()
-            group.cancelAll()
-        }
-    }
-
-    // handles final transcript from a spoken answer or a fallback-choice tap
-    private func handleTranscript(_ transcript: String, for page: StoryPage) {
-        guard currentPage?.id == page.id else { return }
-
-        let interaction = StoryInteractionFactory.resolvedInteraction(for: page)
-        let cleanedTranscript = transcript.trimmingCharacters(in: .whitespacesAndNewlines)
-        let attemptCount = answerAttempts[page.id] ?? 0
-
-        unclearAttempts[page.id] = 0
-        fallbackChoices = []
-        bubbleText = TeacherResponses.responseThinking()
-        isThinking = true
-        refreshCharacterMode()
-
-        Task {
-            let plan = await aiTeacherService.planTurn(
-                page: page,
-                childUtterance: cleanedTranscript,
-                sessionProfile: self.sessionProfile,
-                attemptCount: attemptCount
-            )
-
-            await MainActor.run {
-                self.isThinking = false
-                self.refreshCharacterMode()
-                self.sessionProfile.record(utterance: cleanedTranscript, plan: plan)
-                self.deliverTurnPlan(plan, for: page, interaction: interaction)
-            }
-        }
-    }
-
-    // First genuine silence: one gentle, ACTIVE retry (Sarah re-listens, not a passive
-    // ambient monitor), with a warm line that never implies anything went wrong. Second
-    // genuine silence: stop asking verbally and show large fallback choices instead —
-    // never an infinite listen -> didn't hear -> listen loop, and never a dead end
-    // (items #5/#6).
-    private func handleGenuineSilence(for page: StoryPage) {
-        guard currentPage?.id == page.id else { return }
-
-        isThinking = false
-        refreshCharacterMode()
-
-        let interaction = StoryInteractionFactory.resolvedInteraction(for: page)
-        let attemptCount = (unclearAttempts[page.id] ?? 0) + 1
-        unclearAttempts[page.id] = attemptCount
-
-        if attemptCount >= 2 {
-            if let choices = interaction?.choices, !choices.isEmpty {
-                bubbleText = TeacherResponses.responseSpeechUnclear()
-                narrationManager.speak(bubbleText, style: .feedback) { [weak self] in
-                    Task { @MainActor in
-                        guard let self, self.currentPage?.id == page.id else { return }
-                        self.bubbleText = interaction?.prompt ?? TeacherResponses.responseHandsFreePrompt()
-                        self.fallbackChoices = choices
-                    }
-                }
-            } else {
-                // No choices configured for this interaction — the only guaranteed
-                // recovery left is to move on. The child must never be stuck on an
-                // unanswerable page with no way to progress.
-                bubbleText = interaction?.answerReveal ?? TeacherResponses.responseRevealAnswer()
-                narrationManager.speak(bubbleText, style: .feedback) { [weak self] in
-                    Task { @MainActor in
-                        guard let self, self.currentPage?.id == page.id else { return }
-                        self.scheduleAutoAdvance(for: page.id, after: 1.4)
-                    }
-                }
-            }
-            return
-        }
-
-        bubbleText = TeacherResponses.responsePatientRetry()
-        narrationManager.speak(bubbleText, style: .feedback) { [weak self] in
-            Task { @MainActor in
-                guard let self, self.currentPage?.id == page.id else { return }
-                self.beginListening(for: page)
-            }
-        }
-    }
-
-    // A connection/Agent failure (network down, Agent unreachable, etc.) — the mic was
-    // never actually ready, so this must never sound like "I didn't hear you" (item #6:
-    // never trigger no-speech behavior because the internet or Agent failed). One
-    // distinct, warm line, then straight to fallback choices (or moving on) rather than
-    // retrying a connection that just failed.
-    private func handleListeningConnectionFailure(for page: StoryPage) {
-        guard currentPage?.id == page.id else { return }
-
-        isThinking = false
-        refreshCharacterMode()
-
-        let interaction = StoryInteractionFactory.resolvedInteraction(for: page)
-        bubbleText = TeacherResponses.responseConnectionTrouble()
-
-        narrationManager.speak(bubbleText, style: .feedback) { [weak self] in
-            Task { @MainActor in
-                guard let self, self.currentPage?.id == page.id else { return }
-                if let choices = interaction?.choices, !choices.isEmpty {
-                    self.bubbleText = interaction?.prompt ?? TeacherResponses.responseHandsFreePrompt()
-                    self.fallbackChoices = choices
-                } else {
-                    self.scheduleAutoAdvance(for: page.id, after: 4.0)
-                }
-            }
-        }
-    }
-
-    /// Child tapped a large fallback answer button — evaluated through the exact same
-    /// deterministic path as a spoken answer, never a separate/looser check.
+    /// Speech and picture choices share the same engine evaluation/progression path.
     func selectFallbackChoice(_ choice: String) {
-        guard let page = currentPage else { return }
-        fallbackChoices = []
-        handleTranscript(choice, for: page)
+        guard currentPage != nil else { return }
+        sendScene(.answerSubmitted, transcript: choice)
     }
 
-    // delivers AI plan
-    private func deliverTurnPlan(
-        _ plan: InkyduTurnPlan,
-        for page: StoryPage,
-        interaction: StoryInteraction?
-    ) {
-        guard currentPage?.id == page.id else { return }
-
-        bubbleText = personalizedReply(from: plan)
-        lastEngineDebugSnapshot = "intent=\(plan.debugIntent ?? "?") confidence=\(plan.debugConfidence ?? "?") safety=\(plan.debugSafety ?? "?")"
-
-        if plan.isCorrect {
-            answerAttempts[page.id] = 0
-        }
-
-        narrationManager.speakSequence(narrationSegments(from: plan), style: .feedback) { [weak self] in
-            Task { @MainActor in
-                self?.afterTurnPlan(plan, for: page, interaction: interaction)
-            }
-        }
-    }
-
-    // handles next step after plan
-    private func afterTurnPlan(
-        _ plan: InkyduTurnPlan,
-        for page: StoryPage,
-        interaction: StoryInteraction?
-    ) {
-        guard currentPage?.id == page.id else { return }
-
-        if plan.shouldRepeatPage {
-            replayCurrentPage()
-            return
-        }
-
-        if plan.wantsFollowUpQuestion, let followUpQuestion = plan.followUpQuestion {
-            bubbleText = followUpQuestion
-
-            narrationManager.speak(followUpQuestion, style: .prompt) { [weak self] in
-                Task { @MainActor in
-                    guard let self else { return }
-                    guard self.currentPage?.id == page.id else { return }
-
-                    if self.isMicrophoneMuted {
-                        self.scheduleAutoAdvance(for: page.id, after: 2.0)
-                    } else {
-                        self.beginListening(for: page)
-                    }
-                }
-            }
-            return
-        }
-
-        if plan.shouldAdvance {
-            scheduleAutoAdvance(for: page.id, after: 1.4)
-            return
-        }
-
-        if interaction?.expectedAnswer != nil {
-            let attemptCount = (answerAttempts[page.id] ?? 0) + 1
-            answerAttempts[page.id] = attemptCount
-
-            if plan.teachingMove == .revealAnswer || attemptCount >= maxAnswerAttempts {
-                let revealText = interaction?.answerReveal ?? TeacherResponses.responseRevealAnswer()
-                bubbleText = revealText
-
-                narrationManager.speak(revealText, style: .feedback) { [weak self] in
-                    Task { @MainActor in
-                        guard let self else { return }
-                        guard self.currentPage?.id == page.id else { return }
-                        self.scheduleAutoAdvance(for: page.id, after: 1.4)
-                    }
-                }
-                return
-            }
-
-            bubbleText = interaction?.prompt ?? TeacherResponses.responseHandsFreePrompt()
-
-            if isMicrophoneMuted {
-                scheduleAutoAdvance(for: page.id, after: 2.0)
-            } else {
-                retryListeningTask = Task { @MainActor in
-                    try? await Task.sleep(nanoseconds: 700_000_000)
-                    guard !Task.isCancelled else { return }
-                    guard self.currentPage?.id == page.id else { return }
-                    self.beginListening(for: page)
-                }
-            }
-            return
-        }
-
-        if isMicrophoneMuted {
-            scheduleAutoAdvance(for: page.id, after: 2.0)
-        } else {
-            scheduleAutoAdvance(for: page.id, after: 5.0)
-        }
-    }
-
-    // Child tapped pause/play while a scheduled listening turn was active — ends it
-    // early. Whatever (if anything) was captured is treated the same as a genuine
-    // unclear/silent attempt, entering the same retry/fallback-choices path.
     private func stopListeningEarly() {
-        guard let page = currentPage else { return }
         activeInteractionID = nil
-
-        Task { @MainActor in
+        let token = controller.scene.token
+        sceneTask?.cancel()
+        sceneTask = Task { @MainActor [weak self] in
+            guard let self else { return }
             await self.endScheduledListening()
-            self.handleGenuineSilence(for: page)
+            guard self.isCurrentScene(token) else { return }
+            self.sendScene(.silence, token: token)
         }
     }
 
@@ -1112,67 +764,14 @@ final class StoryExperienceViewModel: ObservableObject {
         return plan.narrationSegments
     }
 
-    // Re-starts listening when un-muting, only if a genuine interaction is actually
-    // pending on the current page — never on an ordinary page (invariant: ordinary
-    // pages never listen).
-    private func resumeListeningFlowIfNeeded() {
-        guard appStage == .story else { return }
-        guard !showReadyPopup else { return }
-        guard !isThinking else { return }
-        guard let page = currentPage else { return }
-
-        guard let interaction = StoryInteractionFactory.resolvedInteraction(for: page),
-              !narrationManager.isSpeaking,
-              !narrationManager.isPaused,
-              listeningPhase == .idle else { return }
-
-        cancelPendingTasks()
-        bubbleText = interaction.prompt
-
-        narrationManager.speak(interaction.prompt, style: .prompt) { [weak self] in
-            Task { @MainActor in
-                guard let self else { return }
-                guard self.currentPage?.id == page.id else { return }
-                guard !self.isMicrophoneMuted else { return }
-
-                if interaction.autoListen {
-                    self.beginListening(for: page)
-                }
-            }
-        }
-    }
-
-    // schedules auto page advance
-    private func scheduleAutoAdvance(for pageID: String, after delay: Double) {
-        cancelPendingTasks()
-
-        autoAdvanceTask = Task { @MainActor in
-            try? await Task.sleep(nanoseconds: UInt64(delay * 1_000_000_000))
-            guard !Task.isCancelled else { return }
-            guard self.currentPage?.id == pageID else { return }
-            guard !self.narrationManager.isSpeaking else { return }
-            guard self.listeningPhase == .idle else { return }
-            self.moveToNextPage()
-        }
-    }
-
     // updates character animation state: tappable while listening invites a response,
     // idle otherwise. Speaking is already communicated by mouth-open/closed image swap,
     // not a distinct animation mode (invariant 4 permits only three animations total).
     private func refreshCharacterMode() {
-        characterMode = listeningPhase == .listening ? .tappable : .idle
+        characterMode = listeningPhase == .listening || (controller.scene.isHunting && controller.scene.phase != .suspended) ? .tappable : .idle
     }
 
-    // MARK: - Ask Inkydu (live ElevenLabs conversation)
-    //
-    // Distinct from the scheduled comprehension-question flow above in what happens
-    // with the Agent's reply, not in whether a live connection is opened: both now use
-    // the same ElevenLabs conversation for speech capture, but a scheduled question
-    // tears the session down the instant a transcript arrives, never letting the Agent
-    // compose or speak a reply, and always grades locally (see
-    // docs/ELEVENLABS_AGENT_CONFIG.md's "scheduled comprehension questions stay locally
-    // graded" decision). This section is the child-initiated, free-form "ask a question
-    // about the story" path, where the Agent's own spoken reply IS the point.
+    // MARK: - Ask Inkydu (speech input, locally verified template output)
 
     /// Entry point for the "Ask Inkydu" mic button. Pauses local narration first
     /// (exact position, never restarts — see NarrationManager.pause/resume), connects a
@@ -1184,6 +783,8 @@ final class StoryExperienceViewModel: ObservableObject {
     func tapAskInkydu() {
         guard let page = currentPage else { return }
         guard askInkyduState == .idle || askInkyduState == .narrating || askInkyduState == .askingPrompt else { return }
+        askWasNarrating = narrationManager.isSpeaking || narrationManager.isPaused
+        controller.reduceScene(.suspend(preservingSpeech: askWasNarrating))
 
         cancelPendingTasks()
         // Invalidate any in-flight scheduled-listening attempt so its eventual
@@ -1241,6 +842,8 @@ final class StoryExperienceViewModel: ObservableObject {
         isRetry: Bool
     ) async {
         do {
+            await audioResetTask?.value
+            guard isCurrentAskInkyduSession(sessionID) else { return }
             askInkyduState = .preparingConversation
             connectionStage = .startingConversation
             try await conversationCoordinator.enterLiveConversation(context: context)
@@ -1255,6 +858,7 @@ final class StoryExperienceViewModel: ObservableObject {
             }
             connectionStage = .conversationActive
 
+            let inbox = ChildTranscriptInbox(provider: liveConversationProvider)
             connectionStage = .unmuting
             // Never trusts that the category set moments ago by
             // enterLiveConversation() is still in effect — a route change or
@@ -1265,9 +869,39 @@ final class StoryExperienceViewModel: ObservableObject {
 
             connectionStage = .waitingForAgentReady
             await waitForAgentReady()
+            guard liveConversationProvider.isReady else { throw ConnectionReadinessError.timedOut }
             guard isCurrentAskInkyduSession(sessionID), currentPage?.id == page.id, askInkyduState == .preparingConversation else { return }
             askInkyduState = .listening
             connectionStage = .listening
+            let transcript = await waitForChildTranscript(in: inbox.stream)
+            guard isCurrentAskInkyduSession(sessionID) else { return }
+            await conversationCoordinator.enterLocalPlayback()
+            guard isCurrentAskInkyduSession(sessionID), currentPage?.id == page.id else { return }
+            let engine = InkyduEngine()
+            let classification = engine.classify(transcript: transcript ?? "")
+            let line = engine.selectResponse(for: TurnContext(
+                intent: classification.intent, confidence: classification.confidence,
+                safety: classification.safety, topicHint: classification.topicHint
+            ))
+            askInkyduState = .agentSpeaking
+            bubbleText = line.text
+            lastEngineDebugSnapshot = "intent=\(classification.intent.rawValue) confidence=\(classification.confidence.rawValue) safety=\(classification.safety.rawValue)"
+            askWasNarrating = askWasNarrating && narrationManager.hasResumableNarration
+            let safetyInterrupt = classification.safety != .s0Normal
+            if safetyInterrupt {
+                pendingSceneReply = .fallback(spokenReply: line.text)
+                controller.reduceScene(.safetyEscalated)
+                askWasNarrating = false
+            }
+            narrationManager.speakInterruption([line.text], shouldResume: { [weak self] in
+                self?.isCurrentAskInkyduSession(sessionID) == true
+            }, resumeInterruptedAudio: !safetyInterrupt, onFinish: { [weak self] in
+                self?.askInkyduSessionID = nil
+                self?.askInkyduState = .idle
+                self?.connectionStage = .idle
+                if safetyInterrupt { self?.sendScene(.speechFinished) }
+                else { self?.resumeIdlePageAfterQuestion(for: page) }
+            })
         } catch {
             guard isCurrentAskInkyduSession(sessionID) else { return }
             lastAudioErrorCode = (error as NSError).code
@@ -1297,7 +931,8 @@ final class StoryExperienceViewModel: ObservableObject {
     /// invoked automatically once the Agent finishes speaking (see
     /// handleAgentStateChanged).
     func endAskInkyduConversation() {
-        guard let page = currentPage else { return }
+        guard let page = currentPage, askInkyduSessionID != nil else { return }
+        let sceneToken = controller.scene.token
 
         // Invalidates any Ask Inkydu attempt still in flight — its remaining
         // checkpoints will see a mismatched session id and tear themselves down
@@ -1307,38 +942,21 @@ final class StoryExperienceViewModel: ObservableObject {
         Task { @MainActor in
             await liveConversationProvider.endChildTurn()
             await conversationCoordinator.enterLocalPlayback()
+            guard isCurrentScene(sceneToken), askInkyduSessionID == nil else { return }
             askInkyduState = .resumingNarration
             connectionStage = .idle
             guard self.currentPage?.id == page.id else { return }
             askInkyduState = .idle
+            askWasNarrating = askWasNarrating && narrationManager.hasResumableNarration
             narrationManager.resume()
+            if askWasNarrating { sendScene(.resume(preservingSpeech: true)) }
+            else { sendScene(.cancelQuestion) }
         }
     }
 
     private func handleAgentStateChanged(_ state: LiveConversationAgentState) {
-        guard askInkyduState == .listening || askInkyduState == .agentSpeaking || askInkyduState == .understanding else { return }
-
-        switch state {
-        case .listening:
-            // Agent finished speaking and is back to listening — if we already heard it
-            // speak once this turn, that's the natural end of a question/answer
-            // exchange. Never loop indefinitely waiting for a second question.
-            stopAgentSpeechMouthToggle()
-            if hasHeardAgentSpeakThisTurn {
-                endAskInkyduConversation()
-            } else {
-                askInkyduState = .listening
-                connectionStage = .listening
-            }
-        case .thinking:
-            stopAgentSpeechMouthToggle()
-            askInkyduState = .understanding
-        case .speaking:
-            hasHeardAgentSpeakThisTurn = true
-            askInkyduState = .agentSpeaking
-            connectionStage = .agentSpeaking
-            startAgentSpeechMouthToggle()
-        }
+        // Remote state cannot choose speech, finish a local reply, or advance a page.
+        // All remote audio is disabled before the connection starts.
     }
 
     // Fake mouth toggle while the Agent's own TTS audio plays (item #25D) — the Agent's
@@ -1479,20 +1097,23 @@ final class StoryExperienceViewModel: ObservableObject {
         stopAgentSpeechMouthToggle()
         await conversationCoordinator.enterLocalPlayback()
 
-        guard currentPage?.id == page.id else { return }
+        guard isCurrentAskInkyduSession(sessionID), currentPage?.id == page.id else { return }
 
         bubbleText = TeacherResponses.responseConnectionTrouble()
-        narrationManager.speak(bubbleText, style: .feedback) { [weak self] in
-            Task { @MainActor in
-                guard let self, self.isCurrentAskInkyduSession(sessionID), self.currentPage?.id == page.id else { return }
-                self.askInkyduState = .idle
-                if self.narrationManager.isPaused {
-                    self.narrationManager.resume()
-                } else {
-                    self.replayCurrentPage()
-                }
-            }
-        }
+        askWasNarrating = askWasNarrating && narrationManager.hasResumableNarration
+        narrationManager.speakInterruption([bubbleText], shouldResume: { [weak self] in
+            self?.isCurrentAskInkyduSession(sessionID) == true
+        }, onFinish: { [weak self] in
+            self?.askInkyduSessionID = nil
+            self?.askInkyduState = .idle
+            self?.connectionStage = .idle
+            self?.resumeIdlePageAfterQuestion(for: page)
+        })
+    }
+
+    private func resumeIdlePageAfterQuestion(for page: StoryPage) {
+        guard currentPage?.id == page.id else { return }
+        sendScene(.resume(preservingSpeech: askWasNarrating))
     }
 
     private func buildConversationContext(
@@ -1525,8 +1146,11 @@ final class StoryExperienceViewModel: ObservableObject {
 
     // stops all audio and tasks
     private func stopAllAudioAndTasks() {
+        playbackGeneration = UUID()
+        pendingSceneReply = nil
         cancelPendingTasks()
         activeInteractionID = nil
+        askInkyduSessionID = nil
         listeningPhase = .idle
         connectionStage = .idle
         stopAgentSpeechMouthToggle()
@@ -1537,17 +1161,195 @@ final class StoryExperienceViewModel: ObservableObject {
 
         // Tears down any live conversation regardless of which flow started it
         // (scheduled listening or Ask Inkydu) — navigation always fully resets audio.
-        Task { @MainActor in
+        let previousReset = audioResetTask
+        audioResetTask = Task { @MainActor [conversationCoordinator] in
+            await previousReset?.value
             await conversationCoordinator.enterIdle()
         }
     }
 
-    // cancels async tasks
-    private func cancelPendingTasks() {
-        autoAdvanceTask?.cancel()
-        autoAdvanceTask = nil
+    // Cancel host work without changing the engine's scene or replay identity.
+    private func cancelPendingTasks(preservingHunt: Bool = false) {
+        guideTask?.cancel(); guideTask = nil
+        sceneTask?.cancel(); sceneTask = nil
+        if !preservingHunt {
+            huntTarget = nil; isHuntHintVisible = false; isHuntFallback = false
+        }
+    }
 
-        retryListeningTask?.cancel()
-        retryListeningTask = nil
+    // MARK: - Scene effects (decisions live in InkyduEngine.SceneFSM)
+
+    private func sendScene(_ event: SceneFSM.Event, token: SceneFSM.Token? = nil,
+                           transcript: String? = nil) {
+        guard currentPage != nil else { return }
+        let effects = controller.reduceScene(event, token: token)
+        syncScenePresentation()
+        guard !effects.isEmpty else { return }
+        sceneTask?.cancel()
+        sceneTask = nil
+        activeInteractionID = nil
+        isThinking = false
+        let currentToken = controller.scene.token
+        for effect in effects { performSceneEffect(effect, token: currentToken, transcript: transcript) }
+    }
+
+    private func isCurrentScene(_ token: SceneFSM.Token) -> Bool {
+        appStage == .story && currentPage != nil && controller.scene.token == token
+    }
+
+    private func syncScenePresentation() {
+        let scene = controller.scene
+        let awaitingHuntSpeech = [.huntPrompt, .huntHint, .huntFallback].contains(scene.phase)
+            && !narrationManager.isSpeaking
+        let hunting = scene.isHunting && scene.phase != .suspended && !awaitingHuntSpeech
+        huntTarget = hunting ? currentPage?.hunt : nil
+        isHuntHintVisible = hunting && [.hint, .fallback].contains(scene.state)
+        isHuntFallback = hunting && scene.state == .fallback
+        fallbackChoices = scene.phase == .choices ? currentPage?.interaction?.choices ?? [] : []
+        refreshCharacterMode()
+    }
+
+    private func performSceneEffect(_ effect: SceneFSM.Effect, token: SceneFSM.Token,
+                                    transcript: String?) {
+        guard let page = currentPage else { return }
+        switch effect {
+        case .speak(let speech):
+            sceneTask = Task { @MainActor [weak self] in
+                guard let self else { return }
+                await self.audioResetTask?.value
+                await self.endScheduledListening()
+                guard !Task.isCancelled, self.isCurrentScene(token) else { return }
+                let (texts, style) = self.sceneSpeech(speech, for: page)
+                self.bubbleText = texts.joined(separator: " ")
+                self.narrationManager.speakSequence(texts, style: style) { [weak self] in
+                    self?.sendScene(.speechFinished, token: token)
+                }
+                self.syncScenePresentation()
+                // A transport watchdog reports failure; the engine decides recovery.
+                await self.waitForSceneSpeechDeadline(token: token)
+            }
+        case .listenForComment, .listenForHunt:
+            let interactionID = UUID()
+            activeInteractionID = interactionID
+            listeningPhase = .preparing
+            refreshCharacterMode()
+            let hunting = effect == .listenForHunt
+            sceneTask = Task { @MainActor [weak self] in
+                guard let self else { return }
+                if hunting && (!self.isOnline || self.isMicrophoneMuted) {
+                    guard self.isCurrentScene(token) else { return }
+                    self.listeningPhase = .idle
+                    self.sendScene(.inputUnavailable, token: token)
+                    return
+                }
+                let context = self.buildConversationContext(for: page, mode: .scheduledComprehension)
+                let outcome = await self.runListeningAttempt(context: context, interactionID: interactionID)
+                guard !Task.isCancelled, self.isCurrentScene(token),
+                      self.isCurrentInteraction(interactionID, page: page) else { return }
+                await self.endScheduledListening()
+                guard !Task.isCancelled, self.isCurrentScene(token) else { return }
+                switch outcome {
+                case .transcript(let text):
+                    if hunting { self.handleHuntTranscript(text, token: token) }
+                    else { self.sendScene(.answerSubmitted, token: token, transcript: text) }
+                case .genuineSilence: self.sendScene(.silence, token: token)
+                case .connectionFailed: self.sendScene(.connectionFailed, token: token)
+                }
+            }
+        case .evaluateAnswer:
+            guard let transcript else { return }
+            isThinking = true
+            let attemptCount = controller.scene.answerAttempts
+            sceneTask = Task { @MainActor [weak self] in
+                guard let self else { return }
+                let plan = await self.aiTeacherService.planTurn(page: page,
+                    childUtterance: transcript, sessionProfile: self.sessionProfile, attemptCount: attemptCount)
+                guard !Task.isCancelled, self.isCurrentScene(token) else { return }
+                self.pendingSceneReply = plan
+                self.sessionProfile.record(plan: plan)
+                self.lastEngineDebugSnapshot = "intent=\(plan.debugIntent ?? "?") confidence=\(plan.debugConfidence ?? "?") safety=\(plan.debugSafety ?? "?")"
+                self.sendScene(.replyReady(self.sceneReply(from: plan)), token: token)
+            }
+        case .showChoices:
+            bubbleText = StoryInteractionFactory.resolvedInteraction(for: page)?.prompt ?? ""
+        case .wait(let seconds):
+            sceneTask = Task { @MainActor [weak self] in
+                do { try await Task.sleep(nanoseconds: UInt64(seconds * 1_000_000_000)) }
+                catch { return }
+                guard let self, self.isCurrentScene(token) else { return }
+                self.sendScene(.timerExpired, token: token)
+            }
+        case .monitorSpeech:
+            sceneTask = Task { @MainActor [weak self] in
+                await self?.waitForSceneSpeechDeadline(token: token)
+            }
+        case .advancePage: moveToNextPage()
+        case .replayPage: replayCurrentPage()
+        }
+    }
+
+    private func waitForSceneSpeechDeadline(token: SceneFSM.Token) async {
+        let limit = max(40, narrationManager.duration + 5)
+        do { try await Task.sleep(nanoseconds: UInt64(limit * 1_000_000_000)) }
+        catch { return }
+        guard !Task.isCancelled, isCurrentScene(token), controller.scene.phase != .suspended else { return }
+        narrationManager.stop()
+        sendScene(.speechFailed, token: token)
+    }
+
+    private func sceneReply(from plan: InkyduTurnPlan) -> SceneFSM.Reply {
+        if let safety = plan.debugSafety, safety != Safety.s0Normal.rawValue { return .safety }
+        if plan.shouldRepeatPage { return .repeatPage }
+        if plan.wantsFollowUpQuestion { return .followUp }
+        if plan.isCorrect { return .correct }
+        if plan.shouldAdvance { return .advance }
+        if plan.childIntent == .askQuestion, controller.scene.interaction == .gradedQuestion { return .detour }
+        if plan.teachingMove == .revealAnswer { return .reveal }
+        return .respond
+    }
+
+    private func sceneSpeech(_ speech: SceneFSM.Speech, for page: StoryPage) -> ([String], NarrationStyle) {
+        let interaction = StoryInteractionFactory.resolvedInteraction(for: page)
+        switch speech {
+        case .narration: return ([page.narration], .story)
+        case .prompt: return ([interaction?.prompt ?? TeacherResponses.responseHandsFreePrompt()], .prompt)
+        case .reply:
+            return (pendingSceneReply.map(narrationSegments(from:)) ?? [TeacherResponses.responseGenericConversation()], .feedback)
+        case .patientRetry: return ([TeacherResponses.responsePatientRetry()], .feedback)
+        case .unclear: return ([TeacherResponses.responseSpeechUnclear()], .feedback)
+        case .connectionFailure: return ([TeacherResponses.responseConnectionTrouble()], .feedback)
+        case .reveal: return ([interaction?.answerReveal ?? TeacherResponses.responseRevealAnswer()], .feedback)
+        case .huntPrompt: return ([huntLine(.huntPrompt)], .prompt)
+        case .huntHint: return ([huntLine(.huntHint)], .prompt)
+        case .huntContinue: return ([huntLine(.huntContinue)], .feedback)
+        case .huntSuccess: return ([huntLine(.huntSuccess)], .feedback)
+        }
+    }
+
+    private func handleHuntTranscript(_ text: String, token: SceneFSM.Token) {
+        let engine = InkyduEngine()
+        let classification = engine.classify(transcript: text)
+        if classification.safety != .s0Normal {
+            let line = engine.selectResponse(for: TurnContext(intent: classification.intent,
+                confidence: classification.confidence, safety: classification.safety))
+            pendingSceneReply = .fallback(spokenReply: line.text)
+            sendScene(.replyReady(.safety), token: token)
+        } else {
+            sendScene(OinkyHuntBeat.classify(text) == .found ? .foundTarget : .unsuccessfulAttempt, token: token)
+        }
+    }
+
+    private func huntLine(_ slot: TemplateSlot) -> String {
+        InkyduEngine().line(for: TemplateKey(move: .clarifyMove, context: .slot(slot))).text
+    }
+
+    func tapHunt(x: Double, y: Double) {
+        guard let target = huntTarget, target.contains(x: x, y: y) else { return }
+        sendScene(.foundTarget)
+    }
+
+    func tapMascotToContinue() {
+        guard isHuntFallback else { return }
+        sendScene(.continueTapped)
     }
 }

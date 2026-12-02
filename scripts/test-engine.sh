@@ -1,6 +1,9 @@
 #!/usr/bin/env bash
-# Runs InkyduEngine's test suite inside the official swift:6.0 Docker image, so it can be
-# verified on Linux without any local Swift toolchain (see CLAUDE.md's Linux workflow).
+# Prefer native Swift; retain the official Swift 6.0 Docker path when unavailable.
 set -euo pipefail
 cd "$(dirname "$0")/.."
-docker run --rm -v "$PWD/InkyduEngine:/pkg" -w /pkg swift:6.0 swift test
+if command -v swift >/dev/null 2>&1; then
+  swift test --package-path InkyduEngine "$@"
+else
+  docker run --rm -v "$PWD:/repo" -w /repo/InkyduEngine swift:6.0 swift test "$@"
+fi

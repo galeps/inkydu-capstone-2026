@@ -5,6 +5,12 @@ import InkyduEngine
 /// content (so `MoveSelector` never resolves to an empty bucket), and documents where
 /// topic coverage is intentionally partial (`AF`) vs. total (`RD`).
 final class TemplateLibraryCoverageTests: XCTestCase {
+    func testEveryPopulatedBucketHasAtLeastThreeVariants() {
+        let groups = Dictionary(grouping: TemplateLibrary.standard.allLines, by: { $0.id.key })
+        for (key, variants) in groups {
+            XCTAssertGreaterThanOrEqual(variants.count, 3, "Thin template bucket: \(key)")
+        }
+    }
     func testEveryTeacherMoveHasAtLeastOnePopulatedEntry() {
         let movesWithContent = Set(TemplateLibrary.standard.allLines.map(\.id.key.move))
         for move in TeacherMoveID.allCases {

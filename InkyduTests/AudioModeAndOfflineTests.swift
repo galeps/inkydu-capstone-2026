@@ -8,7 +8,7 @@ final class AudioModeAndOfflineTests: XCTestCase {
     func testAudioModesMutuallyExclusive() async throws {
         let fake = FakeLiveConversationProvider()
         let coordinator = AudioConversationCoordinator(
-            narrationManager: NarrationManager(),
+            narrationManager: NarrationManager(playbackMode: .simulated),
             liveConversationProvider: fake,
             audioHardware: FakeAudioHardwareController()
         )
@@ -35,7 +35,7 @@ final class AudioModeAndOfflineTests: XCTestCase {
     func testOfflineFallbackDoesNotRestartPage() async {
         let fake = FakeLiveConversationProvider()
         fake.shouldThrowOnPrepare = true
-        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController())
+        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController(), narrationManager: NarrationManager(playbackMode: .simulated))
         viewModel.startBook(named: "story2")
         viewModel.debugJumpToPage(id: "2")
         let pageID = viewModel.currentPage!.id

@@ -16,7 +16,7 @@ final class NetworkMonitor: ObservableObject {
     init() {
         monitor.pathUpdateHandler = { [weak self] path in
             let online = path.status == .satisfied
-            Task { @MainActor in
+            Task { @MainActor [weak self] in
                 self?.isOnline = online
             }
         }

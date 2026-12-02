@@ -1,4 +1,5 @@
 import SwiftUI
+import InkyduEngine
 
 struct ContentView: View {
     @StateObject private var viewModel = StoryExperienceViewModel(
@@ -15,7 +16,7 @@ struct ContentView: View {
 
                 switch viewModel.appStage {
                 case .launch:
-                    LaunchScreen {
+                    LaunchScreen(onGuideTap: { viewModel.tapGuide(.launch) }) {
                         viewModel.openLibrary()
                     }
                     .onAppear {
@@ -23,9 +24,13 @@ struct ContentView: View {
                     }
 
                 case .library:
-                    LibraryScreen { entry in
-                        viewModel.startBook(named: entry.storyFileName)
-                    }
+                    LibraryScreen(
+                        isGuideMouthOpen: viewModel.isNarrationMouthOpen,
+                        onGuideTap: { viewModel.tapGuide(.library) },
+                        onConnectionGuideTap: { viewModel.tapGuide(.connection) },
+                        onStopGuide: { viewModel.stopGuide() },
+                        onBookTap: { viewModel.startBook(named: $0.storyFileName) }
+                    )
                     .onAppear {
                         OrientationLock.set(.portrait)
                     }
@@ -48,6 +53,11 @@ struct ContentView: View {
                             narrationPlaybackTime: viewModel.narrationPlaybackTime,
                             currentPageIndex: viewModel.currentPageIndex,
                             totalPageCount: viewModel.totalPageCount,
+                            huntTarget: viewModel.huntTarget,
+                            isHuntHintVisible: viewModel.isHuntHintVisible,
+                            isHuntFallback: viewModel.isHuntFallback,
+                            onHuntTap: { x, y in viewModel.tapHunt(x: x, y: y) },
+                            onMascotTap: { viewModel.tapMascotToContinue() },
                             onRepeatTap: {
                                 viewModel.replayCurrentPage()
                             },
@@ -88,6 +98,8 @@ struct ContentView: View {
 
                 case .end:
                     EndScreen(
+                        isGuideMouthOpen: viewModel.isNarrationMouthOpen,
+                        onGuideTap: { viewModel.tapGuide(.end) },
                         onReadAgain: { viewModel.restartCurrentStory() },
                         onChooseAnotherStory: { viewModel.openLibrary() }
                     )
@@ -96,6 +108,7 @@ struct ContentView: View {
                     }
                 }
 
+                #if DEBUG
                 // Developer-only debug overlay toggle: triple-tap a fixed corner. Off by
                 // default, never visible to a child — this is how the developer verifies
                 // the mic pipeline is actually working on device (see #4 in the fix that
@@ -113,6 +126,7 @@ struct ContentView: View {
                     Spacer()
                 }
                 .zIndex(30)
+                .accessibilityHidden(true)
 
                 if isDebugOverlayVisible {
                     DebugOverlayView(
@@ -145,13 +159,34 @@ struct ContentView: View {
                     )
                     .zIndex(31)
                 }
+                #endif
             }
             .toolbar(.hidden, for: .navigationBar)
         }
+        #if DEBUG
+        .onAppear {
+            // Reproducible screenshots of the real story UI, without opening a mic
+            // or making a paid/network call. Absent from release builds.
+            if ProcessInfo.processInfo.environment["INKYDU_PREVIEW_STAGE"] == "library" {
+                viewModel.openLibrary()
+            } else if ProcessInfo.processInfo.environment["INKYDU_PREVIEW_STAGE"] == "end" {
+                viewModel.appStage = .end
+            } else if let id = ProcessInfo.processInfo.environment["INKYDU_PREVIEW_STORY"],
+               StoryCatalog.entries.contains(where: { $0.id == id && $0.isAvailable }) {
+                viewModel.startBook(named: id)
+                viewModel.debugJumpToPage(id: ProcessInfo.processInfo.environment["INKYDU_PREVIEW_PAGE"] ?? "1")
+                viewModel.showReadyPopup = false
+                if ProcessInfo.processInfo.environment["INKYDU_PREVIEW_HUNT"] == "1" {
+                    viewModel.debugPreviewHuntHint()
+                }
+            }
+        }
+        #endif
     }
 }
 
 struct LaunchScreen: View {
+    let onGuideTap: () -> Void
     let onStart: () -> Void
 
     var body: some View {
@@ -164,11 +199,16 @@ struct LaunchScreen: View {
                 // portrait shape vs. iPhone's tall narrow one). Aspect-fit shows the whole
                 // image on every device, per docs/Inkydu_Overview.md's "identical layout,
                 // scaling proportionally" rule.
-                Image("inkyduLaunch")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .ignoresSafeArea()
+                Button(action: onGuideTap) {
+                    Image("inkyduLaunch")
+                        .resizable()
+                        .scaledToFit()
+                        .frame(width: geometry.size.width, height: geometry.size.height)
+                        .ignoresSafeArea()
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Inkydu, your story guide")
+                .accessibilityHint("Hear how to open your library. Tap again to stop.")
 
                 VStack {
                     Spacer()
@@ -199,7 +239,12 @@ struct LaunchScreen: View {
 }
 
 struct LibraryScreen: View {
+    let isGuideMouthOpen: Bool
+    let onGuideTap: () -> Void
+    let onConnectionGuideTap: () -> Void
+    let onStopGuide: () -> Void
     let onBookTap: (StoryCatalogEntry) -> Void
+    @State private var showConnectionSetup = false
 
     var body: some View {
         ZStack {
@@ -228,10 +273,101 @@ struct LibraryScreen: View {
                 // ones (no art yet) are omitted entirely rather than shown as blank
                 // placeholder slots.
                 LibraryShelf(onBookTap: onBookTap)
+                HStack(alignment: .bottom) {
+                    Button("Classroom connection") {
+                        onStopGuide()
+                        showConnectionSetup = true
+                    }
+                    .font(.body)
+                    .frame(minHeight: 44)
+                    Spacer()
+                    InkyduGuideButton(isMouthOpen: isGuideMouthOpen, size: 84, action: onGuideTap)
+                }
+                .padding(.top, 12)
             }
             .padding(.horizontal, 22)
             .padding(.bottom, 20)
         }
+        .sheet(isPresented: $showConnectionSetup) {
+            ClassroomConnectionSetup(isGuideMouthOpen: isGuideMouthOpen,
+                onGuideTap: onConnectionGuideTap, onStopGuide: onStopGuide)
+        }
+    }
+}
+
+/// Adult-only setup, reachable from the library before handing over the device.
+private struct ClassroomConnectionSetup: View {
+    let isGuideMouthOpen: Bool
+    let onGuideTap: () -> Void
+    let onStopGuide: () -> Void
+    @Environment(\.dismiss) private var dismiss
+    @State private var server = ""
+    @State private var code = ""
+    @State private var connection = BackendCredentialStore.read()
+    @State private var isWorking = false
+    @State private var message: String?
+
+    var body: some View {
+        NavigationStack {
+            Form {
+                if let connection {
+                    Section("Connected classroom device") {
+                        Text(connection.baseURL.host ?? "")
+                        Text("Device ID: \(connection.deviceID)")
+                            .textSelection(.enabled)
+                        Text("Give this ID to your administrator to revoke this device.")
+                        Button("Remove connection", role: .destructive) {
+                            do {
+                                try BackendCredentialStore.remove()
+                                self.connection = nil
+                                message = "Connection removed from this device. Your administrator can revoke its access."
+                            } catch { message = "Could not remove the connection. Please try again." }
+                        }
+                    }
+                }
+                Section("Set up with your administrator") {
+                    Text("Enter the server address and single-use setup code supplied by your classroom administrator. Codes expire after 15 minutes.")
+                    TextField("https://your-classroom-server", text: $server)
+                        .accessibilityLabel("Classroom server address")
+                        .keyboardType(.URL)
+                        .textContentType(.URL)
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    SecureField("Setup code", text: $code)
+                        .accessibilityLabel("Single-use setup code")
+                        .textInputAutocapitalization(.never)
+                        .autocorrectionDisabled()
+                    Button(isWorking ? "Connecting…" : "Connect device") {
+                        isWorking = true
+                        message = nil
+                        Task { @MainActor in
+                            defer { isWorking = false; code = "" }
+                            do {
+                                try await InkyduBackendClient.enroll(baseURL: server, code: code)
+                                connection = BackendCredentialStore.read()
+                                message = "Device connected."
+                            } catch {
+                                message = "Could not connect. Check the address and ask your administrator for a fresh code."
+                            }
+                        }
+                    }
+                    .disabled(isWorking || code.isEmpty || InkyduBackendClient.validBaseURL(server) == nil)
+                }
+                if let message { Text(message).accessibilityAddTraits(.updatesFrequently) }
+            }
+            .disabled(isWorking)
+            .navigationTitle("Classroom connection")
+            .safeAreaInset(edge: .bottom, alignment: .trailing) {
+                InkyduGuideButton(isMouthOpen: isGuideMouthOpen, size: 84, action: onGuideTap)
+                    .padding(.trailing, 22)
+                    .padding(.bottom, 8)
+            }
+            .toolbar { ToolbarItem(placement: .confirmationAction) {
+                Button("Done") { dismiss() }.disabled(isWorking)
+            } }
+        }
+        .interactiveDismissDisabled(isWorking)
+        .onDisappear(perform: onStopGuide)
     }
 }
 
@@ -265,7 +401,7 @@ struct LibraryShelf: View {
     private func bookCard(entry: StoryCatalogEntry) -> some View {
         Button(action: { onBookTap(entry) }) {
             VStack(spacing: 10) {
-                Image(entry.coverImageName)
+                Image(uiImage: StoryArtwork.image(named: entry.coverImageName) ?? UIImage())
                     .resizable()
                     .aspectRatio(132.0 / 84.0, contentMode: .fill)
                     .frame(maxWidth: .infinity)
@@ -281,14 +417,19 @@ struct LibraryShelf: View {
                     .font(.subheadline.bold())
                     .foregroundStyle(Color(red: 0.21, green: 0.39, blue: 0.82))
                     .multilineTextAlignment(.center)
-                    .lineLimit(2)
+                    .fixedSize(horizontal: false, vertical: true)
             }
         }
         .buttonStyle(.plain)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(entry.title)
+        .accessibilityHint("Open this story")
     }
 }
 
 struct EndScreen: View {
+    let isGuideMouthOpen: Bool
+    let onGuideTap: () -> Void
     let onReadAgain: () -> Void
     let onChooseAnotherStory: () -> Void
 
@@ -303,13 +444,11 @@ struct EndScreen: View {
                 CompletionSparkles(appeared: sparkleAppeared)
             }
 
-            VStack(spacing: 24) {
+            ScrollView {
+              VStack(spacing: 24) {
                 Spacer()
 
-                Image("inkyduMascot")
-                    .resizable()
-                    .scaledToFit()
-                    .frame(width: 180, height: 180)
+                InkyduGuideButton(isMouthOpen: isGuideMouthOpen, size: 180, action: onGuideTap)
 
                 Text("The End!")
                     .font(.largeTitle.bold())
@@ -330,6 +469,8 @@ struct EndScreen: View {
                 Spacer()
             }
             .padding()
+            }
+            .scrollBounceBehavior(.basedOnSize)
         }
         .onAppear {
             Haptics.success()
@@ -385,6 +526,13 @@ struct StoryScreen: View {
     let narrationPlaybackTime: TimeInterval
     let currentPageIndex: Int
     let totalPageCount: Int
+    let huntTarget: HuntTarget?
+    let isHuntHintVisible: Bool
+    let isHuntFallback: Bool
+    let onHuntTap: (Double, Double) -> Void
+    let onMascotTap: () -> Void
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
+    @Environment(\.dynamicTypeSize) private var dynamicTypeSize
     let onRepeatTap: () -> Void
     let onPausePlayTap: () -> Void
     let onReadyTap: () -> Void
@@ -405,191 +553,264 @@ struct StoryScreen: View {
         GeometryReader { geometry in
             let smallerDimension = min(geometry.size.width, geometry.size.height)
             let mascotSize = MascotMetrics.size(forSmallerScreenDimension: smallerDimension)
+            let askWidth = dynamicTypeSize.isAccessibilitySize ? geometry.size.width * 0.42 : 220.0
+            // Landscape phones need room for the notch/Dynamic Island. The root
+            // intentionally ignores safe areas so the illustration can fill its frame.
+            let edgeInset = smallerDimension < 600 ? 64.0 : 20.0
+            let isHunting = huntTarget != nil
+            // Keep every authored hunt target visible and tappable, including those
+            // near the bottom/right of the spread. The penguin stays bottom-trailing.
+            let huntFooter = max(mascotSize + 8, dynamicTypeSize.isAccessibilitySize ? 200.0 : 100.0)
+            let artworkHeight = isHunting ? max(1, geometry.size.height - huntFooter) : geometry.size.height
+            let playbackBottom = isHunting && dynamicTypeSize.isAccessibilitySize ? 128.0 : 42.0
 
             ZStack {
-                // Soft storybook-toned background, not stark white/black — this is what
-                // shows in the letterbox bars around an aspect-fit illustration.
-                Color(red: 0.98, green: 0.94, blue: 0.86).ignoresSafeArea()
+                ZStack {
+                    // Storybook-toned fallback for a page with no illustration.
+                    Color(red: 0.98, green: 0.94, blue: 0.86).ignoresSafeArea()
 
-                // "Full-bleed" here means the illustration dominates the screen with zero
-                // competing chrome, NOT literal edge-to-edge cropping — see CLAUDE.md's
-                // invariant 4 note for why. Story spreads are ~2.5:1 landscape; cropping to
-                // fill a portrait-locked frame (the old .scaledToFill()) cut away ~60% of
-                // each spread's width, which would put a hidden Oinky Hunt (P2) subject
-                // off-screen entirely. Aspect-fit shows the whole spread on every device.
-                if let imageName = page.imageName, !imageName.isEmpty {
-                    Image(imageName)
-                        .resizable()
-                        .scaledToFit()
-                        .frame(width: geometry.size.width, height: geometry.size.height)
-                        .ignoresSafeArea()
-                }
-
-                // Synchronized app-rendered read-along runs for all three supported
-                // stories (story/story2/story7). Bunnyfield/Mountain Music illustrations
-                // already have narration text printed into the art pixels — this card is
-                // intentionally the same treatment for all three rather than a second,
-                // differently-styled overlay, so it reads clearly as "the active reading
-                // aid" without trying to visually merge with or replace the decorative
-                // baked-in text. It's fine that both are visible at once.
-                //
-                // A compact lower-third caption, not a giant paragraph card covering the
-                // illustration — ReadAlongTextView shows only the current sentence, and
-                // the card sizes to that content directly (no percentage-of-screen-height
-                // frame, which left visible empty space above a short sentence: a
-                // physically-observed bug, the card was sized toward a cap that a single
-                // sentence never actually needed). `fixedSize` here makes the VStack hug
-                // its content instead of accepting whatever height the parent offers.
-                if wordTimings != nil {
-                    VStack {
-                        Spacer()
-                        ReadAlongTextView(
-                            text: page.narration,
-                            timings: wordTimings,
-                            currentPlaybackTime: narrationPlaybackTime
-                        )
-                        .padding(.horizontal, 16)
-                        .padding(.vertical, 8)
-                        .background(
-                            RoundedRectangle(cornerRadius: 18)
-                                .fill(Color(red: 0.99, green: 0.95, blue: 0.87).opacity(0.92))
-                        )
-                        .fixedSize(horizontal: false, vertical: true)
-                        .padding(.horizontal, 36)
-                        .padding(.bottom, 108)
-                    }
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .zIndex(1)
-                }
-
-                // Invisible long-press in a fixed corner is still the teacher's session-
-                // exit/dev test path (docs/DECISIONS.md #6) — but it is no longer the
-                // ONLY way to reach the library. See the icon-only home control below,
-                // restored per CLAUDE.md's corrected invariant 4 reading: icon-only,
-                // non-text, story-world fallback controls (arrow/home/mic indicator) are
-                // sanctioned, not "next/home buttons" in the sense the original
-                // invariant meant to forbid.
-                VStack {
-                    HStack {
+                    // Fill the space around the whole spread with a static, softly
+                    // blurred copy of the same art. It never intercepts hunt taps or
+                    // appears as another VoiceOver element.
+                    if let imageName = page.imageName, !imageName.isEmpty,
+                       let backdrop = StoryArtwork.backdrop(named: imageName) {
                         Color.clear
-                            .frame(width: mascotSize, height: mascotSize)
-                            .contentShape(Rectangle())
-                            .onLongPressGesture(minimumDuration: 1.0) {
-                                onReturnToLibrary()
+                            .overlay {
+                                Image(uiImage: backdrop)
+                                    .resizable()
+                                    .interpolation(.medium)
+                                    .scaledToFill()
+                                    .blur(radius: 18, opaque: true)
+                                    .overlay(Color.black.opacity(0.15))
                             }
-
-                        Spacer()
+                            .clipped()
+                            .ignoresSafeArea()
+                            .accessibilityHidden(true)
+                            .allowsHitTesting(false)
                     }
 
-                    Spacer()
-                }
-                .frame(width: geometry.size.width, height: geometry.size.height)
-                .zIndex(3)
+                    // "Full-bleed" here means the illustration dominates the screen with zero
+                    // competing chrome, NOT literal edge-to-edge cropping — see CLAUDE.md's
+                    // invariant 4 note for why. The books have different aspect ratios;
+                    // filling the screen would crop printed text or edge hunt targets.
+                    // Only the backdrop fills; the actual spread stays aspect-fit and
+                    // active hunts retain their separate control footer.
+                    if let imageName = page.imageName, !imageName.isEmpty {
+                        Image(uiImage: StoryArtwork.image(named: imageName) ?? UIImage())
+                            .resizable()
+                            .scaledToFit()
+                            .frame(width: geometry.size.width, height: artworkHeight)
+                            .ignoresSafeArea()
+                            .accessibilityHidden(true)
+                            .overlay {
+                                if let target = huntTarget, let image = StoryArtwork.image(named: imageName) {
+                                    let scale = min(geometry.size.width / image.size.width, artworkHeight / image.size.height)
+                                    let width = image.size.width * scale
+                                    let height = image.size.height * scale
+                                    ZStack {
+                                        Color.clear.contentShape(Rectangle())
+                                            .onTapGesture { location in
+                                                onHuntTap(location.x / width, location.y / height)
+                                            }
+                                        if isHuntHintVisible {
+                                            Circle()
+                                                .fill(Color.yellow.opacity(0.22))
+                                                .overlay(Circle().stroke(Color.yellow.opacity(0.8), lineWidth: 3))
+                                                .frame(width: max(44, width * target.radius * 2), height: max(44, height * target.radius * 2))
+                                                .position(x: width * target.x, y: height * target.y)
+                                                .allowsHitTesting(false)
+                                                .transition(reduceMotion ? .identity : .opacity)
+                                        }
+                                    }
+                                    .frame(width: width, height: height)
+                                    .accessibilityElement(children: .ignore)
+                                    .accessibilityLabel("Find Oinky in the illustration")
+                                    .accessibilityAddTraits(.isButton)
+                                    .accessibilityAction { onHuntTap(target.x, target.y) }
+                                }
+                            }
+                            .frame(width: geometry.size.width, height: geometry.size.height, alignment: .top)
+                    }
 
-                if !showReadyPopup {
-                    VStack {
-                        Spacer()
-
-                        HStack(alignment: .bottom, spacing: 16) {
-                            Spacer(minLength: 20)
-
-                            // Mascot fixed bottom-trailing, thumb size on both phone and
-                            // tablet, never repositioned (invariant 4 — see CLAUDE.md for
-                            // the bottom-trailing choice). Size is proportional to the
-                            // screen's smaller dimension, not a hardcoded absolute.
-                            InkyduCharacterView(
-                                mode: penguinMode,
-                                isMouthOpen: isNarrationMouthOpen,
-                                size: mascotSize
+                    // Synchronized app-rendered read-along runs for all three supported
+                    // stories (story/story2/story7). Bunnyfield/Mountain Music illustrations
+                    // already have narration text printed into the art pixels — this card is
+                    // intentionally the same treatment for all three rather than a second,
+                    // differently-styled overlay, so it reads clearly as "the active reading
+                    // aid" without trying to visually merge with or replace the decorative
+                    // baked-in text. It's fine that both are visible at once.
+                    //
+                    // The caption hugs a short sentence and caps long/large text at 28%
+                    // of the viewport. Scrolling keeps AX text reachable without covering
+                    // controls, and resets only when narration reaches a new sentence.
+                    if !page.narration.isEmpty && huntTarget == nil {
+                        let caption = ReadAlongTextView(text: page.narration, timings: wordTimings,
+                                                        currentPlaybackTime: narrationPlaybackTime)
+                        VStack {
+                            Spacer()
+                            ScrollViewReader { proxy in
+                                ScrollView {
+                                    caption.id("caption-start")
+                                }
+                                .scrollBounceBehavior(.basedOnSize)
+                                .onChange(of: caption.visibleSentenceText) {
+                                    proxy.scrollTo("caption-start", anchor: .top)
+                                }
+                            }
+                            .frame(maxHeight: geometry.size.height * 0.28)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.horizontal, 16)
+                            .padding(.vertical, 8)
+                            .background(
+                                RoundedRectangle(cornerRadius: 18)
+                                    .fill(Color(red: 0.99, green: 0.95, blue: 0.87).opacity(0.92))
                             )
-                            .padding(.trailing, 18)
+                            .fixedSize(horizontal: false, vertical: true)
+                            .padding(.leading, max(36, edgeInset))
+                            .padding(.trailing, max(askWidth + 24, mascotSize + 160))
+                            .padding(.bottom, 108)
                         }
+                        .frame(width: geometry.size.width, height: geometry.size.height)
+                        .zIndex(1)
                     }
-                }
 
-                // Icon-only forward/back, always visible and finger-sized on both phone
-                // and tablet (soft, low-contrast, storybook-styled — not the high-
-                // contrast OutlinedSymbol used for the bottom playback row). This is the
-                // visual fallback control docs/Inkydu_Overview.md's "Visual Fallback
-                // Controls" section explicitly sanctions ("Arrow icon -> tap to move
-                // forward") — deleting it entirely was the wrong resolution of the "no
-                // next buttons" reading.
-                if !showReadyPopup {
-                    HStack {
-                        StorybookControlButton(systemName: "chevron.left", isEnabled: canGoBack, action: onBackTap)
-                            .padding(.leading, 20)
+                    // Invisible long-press in a fixed corner is still the teacher's session-
+                    // exit/dev test path (docs/DECISIONS.md #6) — but it is no longer the
+                    // ONLY way to reach the library. See the icon-only home control below,
+                    // restored per CLAUDE.md's corrected invariant 4 reading: icon-only,
+                    // non-text, story-world fallback controls (arrow/home/mic indicator) are
+                    // sanctioned, not "next/home buttons" in the sense the original
+                    // invariant meant to forbid.
+                    VStack {
+                        HStack {
+                            Color.clear
+                                .frame(width: mascotSize, height: mascotSize)
+                                .contentShape(Rectangle())
+                                .onLongPressGesture(minimumDuration: 1.0) {
+                                    onReturnToLibrary()
+                                }
+
+                            Spacer()
+                        }
 
                         Spacer()
-
-                        StorybookControlButton(systemName: "chevron.right", isEnabled: true, action: onForwardTap)
-                            .padding(.trailing, 20)
                     }
                     .frame(width: geometry.size.width, height: geometry.size.height)
-                    .zIndex(4)
-                }
+                    .zIndex(3)
+                    .accessibilityHidden(true)
 
-                VStack {
-                    Spacer()
+                    if !showReadyPopup {
+                        VStack {
+                            Spacer()
 
-                    HStack(spacing: 18) {
-                        StorybookControlButton(systemName: "house.fill", isEnabled: true, action: onReturnToLibrary)
+                            HStack(alignment: .bottom, spacing: 16) {
+                                Spacer(minLength: 20)
 
-                        Button(action: onRepeatTap) {
-                            OutlinedSymbol(
-                                systemName: "arrow.clockwise",
-                                size: 20,
-                                padding: 10
-                            )
-                        }
-
-                        Button(action: onPausePlayTap) {
-                            OutlinedSymbol(
-                                systemName: pausePlayIconName,
-                                size: 20,
-                                padding: 10
-                            )
+                                // Mascot fixed bottom-trailing, thumb size on both phone and
+                                // tablet, never repositioned (invariant 4 — see CLAUDE.md for
+                                // the bottom-trailing choice). Size is proportional to the
+                                // screen's smaller dimension, not a hardcoded absolute.
+                                Button(action: onMascotTap) {
+                                    InkyduCharacterView(
+                                        mode: penguinMode,
+                                        isMouthOpen: isNarrationMouthOpen,
+                                        size: mascotSize
+                                    )
+                                }
+                                .buttonStyle(.plain)
+                                .disabled(!isHuntFallback)
+                                .accessibilityElement(children: .ignore)
+                                .accessibilityLabel(isHuntFallback ? "Continue reading" : "Inkydu")
+                                .accessibilityHidden(!isHuntFallback)
+                                .padding(.trailing, 18)
+                            }
                         }
                     }
-                    .padding(.bottom, 42)
-                }
-                .frame(width: geometry.size.width, height: geometry.size.height)
-                .zIndex(2)
 
-                // Tiny child-friendly page progress — dots, never a score (item #25F).
-                if !showReadyPopup, totalPageCount > 1 {
+                    // Icon-only forward/back, always visible and finger-sized on both phone
+                    // and tablet (soft, low-contrast, storybook-styled — not the high-
+                    // contrast OutlinedSymbol used for the bottom playback row). This is the
+                    // visual fallback control docs/Inkydu_Overview.md's "Visual Fallback
+                    // Controls" section explicitly sanctions ("Arrow icon -> tap to move
+                    // forward") — deleting it entirely was the wrong resolution of the "no
+                    // next buttons" reading.
+                    if !showReadyPopup {
+                        HStack {
+                            StorybookControlButton(systemName: "chevron.left", isEnabled: canGoBack, action: onBackTap)
+                                .padding(.leading, edgeInset)
+
+                            if !isHunting { Spacer() }
+
+                            StorybookControlButton(systemName: "chevron.right", isEnabled: true, action: onForwardTap)
+                                .padding(.trailing, isHunting ? 0 : edgeInset)
+                        }
+                        .padding(.bottom, isHunting ? playbackBottom : 0)
+                        .frame(width: geometry.size.width, height: geometry.size.height,
+                               alignment: isHunting ? .bottomLeading : .center)
+                        // The scrollable AX caption is taller than the normal sentence
+                        // card. Keep navigation above it rather than over its first line.
+                        .offset(y: !isHunting && dynamicTypeSize.isAccessibilitySize ? -geometry.size.height * 0.22 : 0)
+                        .zIndex(4)
+                    }
+
                     VStack {
-                        PageProgressDots(currentIndex: currentPageIndex, total: totalPageCount)
-                            .padding(.top, 14)
                         Spacer()
+
+                        HStack(spacing: 18) {
+                            StorybookControlButton(systemName: "house.fill", isEnabled: true, action: onReturnToLibrary)
+
+                            Button(action: onRepeatTap) {
+                                OutlinedSymbol(
+                                    systemName: "arrow.clockwise",
+                                    size: 20,
+                                    padding: 10
+                                )
+                                .frame(minWidth: 44, minHeight: 44)
+                            }
+                            .accessibilityLabel("Read this page again")
+
+                            Button(action: onPausePlayTap) {
+                                OutlinedSymbol(
+                                    systemName: pausePlayIconName,
+                                    size: 20,
+                                    padding: 10
+                                )
+                                .frame(minWidth: 44, minHeight: 44)
+                            }
+                            .accessibilityLabel(isNarrationPaused ? "Resume reading" : "Pause reading")
+                        }
+                        .padding(.bottom, playbackBottom)
                     }
                     .frame(width: geometry.size.width, height: geometry.size.height)
                     .zIndex(2)
-                }
 
-                // "Ask Inkydu" — the ONE child-facing conversational control (CLAUDE.md
-                // invariant 4's explicit, product-owner-approved exception: a real text
-                // label, not an icon standing in for a word). Physical testing showed an
-                // icon-only mic button wasn't discoverable, and a second MicStatusButton
-                // icon in the playback row read as a competing control — both are gone;
-                // this single labeled button is the only microphone-shaped affordance on
-                // the story screen now.
-                if !showReadyPopup {
-                    VStack {
-                        Spacer()
-                        HStack(alignment: .bottom, spacing: 0) {
+                    // "Ask Inkydu" — the ONE child-facing conversational control (CLAUDE.md
+                    // invariant 4's explicit, product-owner-approved exception: a real text
+                    // label, not an icon standing in for a word). Physical testing showed an
+                    // icon-only mic button wasn't discoverable, and a second MicStatusButton
+                    // icon in the playback row read as a competing control — both are gone;
+                    // this single labeled button is the only microphone-shaped affordance on
+                    // the story screen now.
+                    if !showReadyPopup {
+                        VStack {
                             Spacer()
-                            AskInkyduButton(
-                                childFacingState: childFacingState,
-                                askInkyduState: askInkyduState,
-                                action: onAskInkyduTap
-                            )
-                            .padding(.trailing, 12)
-                            .padding(.bottom, mascotSize + 14)
+                            HStack(alignment: .bottom, spacing: 0) {
+                                Spacer()
+                                AskInkyduButton(
+                                    childFacingState: childFacingState,
+                                    askInkyduState: askInkyduState,
+                                    action: onAskInkyduTap
+                                )
+                                .frame(maxWidth: askWidth)
+                                .padding(.trailing, isHunting ? mascotSize + 24 : 12)
+                                .padding(.bottom, isHunting ? 14 : mascotSize + 14)
+                            }
                         }
+                        .frame(width: geometry.size.width, height: geometry.size.height)
+                        .zIndex(5)
                     }
-                    .frame(width: geometry.size.width, height: geometry.size.height)
-                    .zIndex(5)
                 }
+                .accessibilityHidden(showReadyPopup || !fallbackChoices.isEmpty)
 
                 if showReadyPopup {
                     Color.black.opacity(0.35)
@@ -597,7 +818,9 @@ struct StoryScreen: View {
                         .zIndex(8)
 
                     ReadyPopup(onReadyTap: onReadyTap)
-                        .padding(.horizontal, 120)
+                        .frame(maxHeight: geometry.size.height - 32)
+                        .padding(.horizontal, 32)
+                        .accessibilityAddTraits(.isModal)
                         .zIndex(9)
                 }
 
@@ -610,7 +833,9 @@ struct StoryScreen: View {
                         .zIndex(8)
 
                     FallbackChoicesCard(choices: fallbackChoices, onChoiceSelected: onChoiceSelected)
-                        .padding(.horizontal, 80)
+                        .frame(maxHeight: geometry.size.height - 32)
+                        .padding(.horizontal, 32)
+                        .accessibilityAddTraits(.isModal)
                         .zIndex(9)
                 }
             }
@@ -643,6 +868,7 @@ struct StorybookControlButton: View {
         }
         .disabled(!isEnabled)
         .contentShape(Circle())
+        .accessibilityLabel(systemName == "house.fill" ? "Return to library" : (systemName == "chevron.left" ? "Previous page" : "Next page"))
     }
 }
 
@@ -694,12 +920,11 @@ struct AskInkyduButton: View {
                 Image(systemName: iconName)
                     .font(.system(size: 20, weight: .bold))
                 Text(label)
-                    .font(.system(size: 19, weight: .bold, design: .rounded))
-                    .lineLimit(1)
-                    .minimumScaleFactor(0.85)
-                    .fixedSize(horizontal: true, vertical: false)
+                    .font(.system(.headline, design: .rounded).bold())
+                    .multilineTextAlignment(.center)
+                    .fixedSize(horizontal: false, vertical: true)
             }
-            .foregroundStyle(.white)
+            .foregroundStyle(Color(red: 0.16, green: 0.08, blue: 0.04))
             .padding(.horizontal, 22)
             .padding(.vertical, 15)
             .background(Capsule().fill(backgroundColor))
@@ -707,6 +932,9 @@ struct AskInkyduButton: View {
             .opacity(isInteractive ? 1.0 : 0.65)
         }
         .buttonStyle(.plain)
+        .disabled(!isInteractive)
+        .accessibilityLabel("Ask Inkydu")
+        .accessibilityValue(label)
         // Subtle breathing pulse only while reading and nothing else is already
         // happening — never distracting, never running once any other state already
         // communicates activity (item #25A).
@@ -747,11 +975,13 @@ struct FallbackChoicesCard: View {
     let onChoiceSelected: (String) -> Void
 
     var body: some View {
-        VStack(spacing: 18) {
+        ScrollView {
+          VStack(spacing: 18) {
             Image("inkyduMouthClosed")
                 .resizable()
                 .scaledToFit()
                 .frame(width: 100, height: 100)
+                .accessibilityHidden(true)
 
             Text("Tap your answer")
                 .font(.title.bold())
@@ -771,6 +1001,8 @@ struct FallbackChoicesCard: View {
             }
         }
         .padding(28)
+        }
+        .scrollBounceBehavior(.basedOnSize)
         .frame(maxWidth: 460)
         .background(Color.white)
         .clipShape(RoundedRectangle(cornerRadius: 30))
@@ -782,11 +1014,13 @@ struct ReadyPopup: View {
     let onReadyTap: () -> Void
 
     var body: some View {
-        VStack(spacing: 18) {
+        ScrollView {
+          VStack(spacing: 18) {
             Image("inkyduMouthClosed")
                 .resizable()
                 .scaledToFit()
                 .frame(width: 130, height: 130)
+                .accessibilityHidden(true)
 
             Text("Ready to Read?")
                 .font(.largeTitle.bold())
@@ -805,6 +1039,8 @@ struct ReadyPopup: View {
             .buttonStyle(.borderedProminent)
         }
         .padding(28)
+        }
+        .scrollBounceBehavior(.basedOnSize)
         .frame(maxWidth: 460)
         .background(Color.white)
         .clipShape(RoundedRectangle(cornerRadius: 30))

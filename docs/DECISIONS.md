@@ -51,3 +51,26 @@ This file cannot be validated on Linux and a malformed edit makes the project un
 in Xcode. Edit it surgically — one key at a time, no reformatting, no reordering. After
 editing, show me `git diff` for that file and confirm the diff touches ONLY the intended
 lines.
+
+## Owner clarification — November 14, 2026: Inkydu is the blue penguin guide
+
+The owner confirmed that the existing blue penguin is the mascot. Keep the existing
+artwork and make Inkydu available as the helper/guide across the app. Local navigation
+help on launch, library, classroom setup, and ending screens uses approved templates;
+story questions continue through Ask Inkydu. Navigation help does not open a microphone.
+
+Oinky is the separate Bunnyfield pig, not the app-wide guide. Keep existing verified
+hunts and do not add pigs to other illustrations. New storyboards and mascot concepts
+are superseded and unused. Four unfinished books stay hidden. Work remains local:
+no GitHub pushes, PRs, or publication are requested.
+
+This decision supersedes the earlier placeholder-mascot requirement and related
+artwork expansion tasks in the historical roadmap. Device acceptance and actual
+provider/account configuration still need to be verified separately.
+
+## Owner sharing update — November 18, 2026
+
+The owner requests publishing the completed work on a feature branch for team
+review. This supersedes the earlier local-only preference. Keep `main` unchanged;
+use a draft pull request and do not merge without a separate request. Repository
+write access or an owner-approved fork is needed before publication.

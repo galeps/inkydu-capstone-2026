@@ -81,63 +81,13 @@ struct InkyduTurnPlan: Codable, Equatable {
     }
 }
 
-struct StorySessionProfile: Codable, Equatable {
-    var recentUtterances: [String] = []
-    var likedTopics: [String] = []
-    var recentMood: String?
+/// Session metadata deliberately cannot encode or retain a child's words.
+struct StorySessionProfile: Equatable {
     var lastIntent: ChildIntent?
     var lastAnswerWasCorrect: Bool?
 
-    mutating func record(utterance: String, plan: InkyduTurnPlan) {
-        let cleanedUtterance = utterance.trimmingCharacters(in: .whitespacesAndNewlines)
-        if !cleanedUtterance.isEmpty {
-            recentUtterances.append(cleanedUtterance)
-            recentUtterances = Array(recentUtterances.suffix(4))
-        }
-
-        if let notablePreference = plan.notablePreference?.trimmingCharacters(in: .whitespacesAndNewlines),
-           !notablePreference.isEmpty,
-           !likedTopics.contains(notablePreference) {
-            likedTopics.append(notablePreference)
-            likedTopics = Array(likedTopics.suffix(3))
-        }
-
+    mutating func record(plan: InkyduTurnPlan) {
         lastIntent = plan.childIntent
         lastAnswerWasCorrect = plan.isCorrect
-
-        switch plan.childIntent {
-        case .emotionalReaction:
-            recentMood = "emotional"
-        case .askQuestion:
-            recentMood = "curious"
-        case .comment:
-            recentMood = "engaged"
-        case .unclear:
-            recentMood = "unclear"
-        default:
-            break
-        }
-    }
-
-    var contextSummary: String {
-        let recentSummary = recentUtterances.isEmpty
-            ? "Recent child utterances: none."
-            : "Recent child utterances: \(recentUtterances.joined(separator: " | "))."
-        let preferenceSummary = likedTopics.isEmpty
-            ? "Known likes: none yet."
-            : "Known likes: \(likedTopics.joined(separator: ", "))."
-        let moodSummary = recentMood.map { "Recent mood: \($0)." } ?? "Recent mood: unknown."
-        let answerSummary = lastAnswerWasCorrect.map { "Last answer was correct: \($0 ? "yes" : "no")." }
-            ?? "Last answer correctness: unknown."
-        let intentSummary = lastIntent.map { "Last child intent: \($0.rawValue)." }
-            ?? "Last child intent: unknown."
-
-        return [
-            recentSummary,
-            preferenceSummary,
-            moodSummary,
-            answerSummary,
-            intentSummary
-        ].joined(separator: " ")
     }
 }

@@ -25,19 +25,13 @@ import sys
 import time
 import urllib.error
 import urllib.request
+import argparse
+import shutil
+from story_content import story_packs
 
 REPO_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 ENGINE_DIR = os.path.join(REPO_ROOT, "InkyduEngine")
 OUT_DIR = os.path.join(REPO_ROOT, "Inkydu", "NarrationAudio")
-
-STORY_FILES = [
-    os.path.join(REPO_ROOT, "Inkydu", name)
-    for name in [
-        "story.json", "story2.json", "story3.json",
-        "story4.json", "story5.json", "story6.json", "story7.json",
-    ]
-    if os.path.exists(os.path.join(REPO_ROOT, "Inkydu", name))
-]
 
 # Sarah - Mature, Reassuring, Confident: a licensed premade ElevenLabs library voice
 # matching CLAUDE.md's "calm teacher voice" description. Never point this at a cloned
@@ -49,14 +43,16 @@ def export_engine_texts():
     """Dumps every ApprovedLine's exact text from InkyduEngine via the
     ExportTemplateManifest tool, run inside the same swift:6.0 container as
     scripts/test-engine.sh — no local Swift toolchain required."""
-    result = subprocess.run(
-        [
+    command = (["swift", "run", "--package-path", ENGINE_DIR, "ExportTemplateManifest"]
+               if shutil.which("swift") else [
             "docker", "run", "--rm",
             "-v", f"{ENGINE_DIR}:/pkg",
             "-w", "/pkg",
             "swift:6.0",
             "swift", "run", "ExportTemplateManifest",
-        ],
+        ])
+    result = subprocess.run(
+        command,
         capture_output=True,
         text=True,
         check=True,
@@ -66,9 +62,7 @@ def export_engine_texts():
 
 def collect_story_texts():
     texts = set()
-    for path in STORY_FILES:
-        with open(path) as f:
-            data = json.load(f)
+    for _, data in story_packs():
         for page in data["pages"]:
             narration = page.get("narration")
             if narration:
@@ -88,12 +82,12 @@ def audio_key(text: str) -> str:
     return hashlib.sha256(text.strip().encode("utf-8")).hexdigest()[:20]
 
 
-def render(api_key: str, text: str) -> None:
+def render(api_key: str, text: str) -> bool:
     key = audio_key(text)
     out_path = os.path.join(OUT_DIR, f"{key}.mp3")
     if os.path.exists(out_path):
         print(f"skip (exists): {key}", flush=True)
-        return
+        return True
 
     body = json.dumps({
         "text": text,
@@ -124,10 +118,12 @@ def render(api_key: str, text: str) -> None:
         try:
             with urllib.request.urlopen(req, timeout=60) as resp:
                 audio = resp.read()
-            with open(out_path, "wb") as f:
+            temporary = out_path + ".tmp"
+            with open(temporary, "wb") as f:
                 f.write(audio)
+            os.replace(temporary, out_path)
             print(f"saved: {key} ({len(audio)} bytes) <- {text[:50]!r}", flush=True)
-            return
+            return True
         except urllib.error.HTTPError as e:
             last_err = e.read().decode("utf-8", errors="replace")
         except Exception as e:
@@ -136,9 +132,21 @@ def render(api_key: str, text: str) -> None:
         time.sleep(2)
 
     print(f"FAILED: {key} <- {text[:50]!r}: {last_err}", flush=True)
+    return False
 
 
 def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--check", action="store_true", help="List missing recordings without calling ElevenLabs")
+    args = parser.parse_args()
+    texts = set(export_engine_texts()) | collect_story_texts()
+    texts.discard("")
+    if args.check:
+        missing = [text for text in sorted(texts) if not os.path.exists(os.path.join(OUT_DIR, f"{audio_key(text)}.mp3"))]
+        for text in missing:
+            print(f"MISSING AUDIO: {audio_key(text)} {text}")
+        print(f"{len(texts) - len(missing)}/{len(texts)} lines have recordings")
+        return 1 if missing else 0
     api_key = os.environ.get("ELEVENLABS_API_KEY")
     if not api_key:
         print("ELEVENLABS_API_KEY is not set", file=sys.stderr)
@@ -146,18 +154,19 @@ def main():
 
     os.makedirs(OUT_DIR, exist_ok=True)
 
-    texts = set(export_engine_texts()) | collect_story_texts()
-    texts.discard("")
     sorted_texts = sorted(texts)
     print(f"{len(sorted_texts)} unique lines to render", flush=True)
 
+    failures = 0
     for i, text in enumerate(sorted_texts):
-        render(api_key, text)
+        if not render(api_key, text):
+            failures += 1
         if (i + 1) % 20 == 0:
             print(f"--- progress: {i + 1}/{len(sorted_texts)} ---", flush=True)
 
     print("done", flush=True)
+    return 1 if failures else 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main() or 0)

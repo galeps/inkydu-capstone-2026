@@ -9,7 +9,7 @@ final class ListeningReadinessTests: XCTestCase {
     func testListeningUIOnlyAppearsAfterAgentReady() async {
         let fake = FakeLiveConversationProvider()
         fake.autoFiresAgentReady = false
-        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController())
+        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController(), narrationManager: NarrationManager(playbackMode: .simulated))
         viewModel.startBook(named: "story2")
         viewModel.debugJumpToPage(id: "2")
         let page = viewModel.currentPage!
@@ -32,7 +32,7 @@ final class ListeningReadinessTests: XCTestCase {
     // beginChildTurn is ever called, not after.
     func testTranscriptObservationBeginsBeforeMicUnmute() async {
         let fake = FakeLiveConversationProvider()
-        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController())
+        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController(), narrationManager: NarrationManager(playbackMode: .simulated))
         viewModel.startBook(named: "story2")
         viewModel.debugJumpToPage(id: "2")
         let page = viewModel.currentPage!

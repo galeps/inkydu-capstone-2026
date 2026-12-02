@@ -1,0 +1,50 @@
+{
+  "schemaVersion": 1,
+  "id": "story",
+  "title": "Bunnyfield VS McFluff",
+  "contentFile": "content.json",
+  "coverImageName": "page1",
+  "isAvailable": true,
+  "sortOrder": 0,
+  "speechReplacements": {
+    "McFluff's": "McFluffs",
+    "PUT THOSE RIGHT BACK!": "Put those right back!"
+  },
+  "huntTargets": {
+    "4": {
+      "x": 0.957,
+      "y": 0.817,
+      "radius": 0.07
+    },
+    "5": {
+      "x": 0.909,
+      "y": 0.675,
+      "radius": 0.065
+    },
+    "6": {
+      "x": 0.81,
+      "y": 0.403,
+      "radius": 0.045
+    },
+    "7": {
+      "x": 0.602,
+      "y": 0.896,
+      "radius": 0.06
+    },
+    "8": {
+      "x": 0.915,
+      "y": 0.658,
+      "radius": 0.045
+    },
+    "9": {
+      "x": 0.73,
+      "y": 0.64,
+      "radius": 0.1
+    },
+    "12": {
+      "x": 0.906,
+      "y": 0.326,
+      "radius": 0.04
+    }
+  }
+}

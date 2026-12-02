@@ -1,3 +1,4 @@
+import InkyduEngine
 import XCTest
 @testable import Inkydu
 

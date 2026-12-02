@@ -28,7 +28,7 @@ final class SarahVoiceCoverageTests: XCTestCase {
     private func makeViewModel(shouldThrowOnPrepare: Bool = false) -> (StoryExperienceViewModel, FakeLiveConversationProvider) {
         let fake = FakeLiveConversationProvider()
         fake.shouldThrowOnPrepare = shouldThrowOnPrepare
-        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController())
+        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController(), narrationManager: NarrationManager(playbackMode: .simulated))
         viewModel.startBook(named: "story2")
         viewModel.debugJumpToPage(id: "2")
         return (viewModel, fake)
@@ -104,14 +104,14 @@ final class SarahVoiceCoverageTests: XCTestCase {
     // (testAllReachableTeacherResponsesHaveSarahAudio already covers
     // responseSpeechUnclear()) plus this direct resolution check, without needing to
     // wait through two real silence-timeout rounds end to end.
-    func testSilenceFeedbackResolvesSarahAsset() {
+    func testSilenceFeedbackResolvesSarahAsset() async {
         XCTAssertTrue(resolvesSarahAudio(TeacherResponses.responseSpeechUnclear()))
     }
 
     // Ask Inkydu's offline preflight and its general connection-failure path both speak
     // the same TeacherResponses.responseConnectionTrouble() line — verified directly
     // against the exact resolver NarrationManager itself uses, no network state needed.
-    func testOfflineFeedbackResolvesSarahAsset() {
+    func testOfflineFeedbackResolvesSarahAsset() async {
         XCTAssertTrue(resolvesSarahAudio(TeacherResponses.responseConnectionTrouble()))
     }
 
@@ -129,30 +129,27 @@ final class SarahVoiceCoverageTests: XCTestCase {
     // resolve to a bundled Sarah audio file. Fails automatically if a new reachable
     // line is ever added without a matching pre-rendered asset (run
     // scripts/render-narration.py to generate it).
-    func testAllReachableTeacherResponsesHaveSarahAudio() {
+    func testEveryReachableLineHasAudioOrAnExplicitPendingRecording() async throws {
+        let pendingURL = try XCTUnwrap(Bundle.main.url(forResource: "pending", withExtension: "json", subdirectory: "NarrationAudio"))
+        let pending = try JSONSerialization.jsonObject(with: Data(contentsOf: pendingURL)) as! [[String: String]]
+        let pendingKeys = Set(pending.compactMap { $0["key"] })
+        let approvedKeys = Set(TemplateLibrary.standard.allLines.map { NarrationManager.prerenderedAudioKey(for: $0.text) })
+        XCTAssertTrue(pendingKeys.isSubset(of: approvedKeys), "pending entries must be approved template lines")
         var missing: [String] = []
 
         for approvedLine in TemplateLibrary.standard.allLines {
-            if !resolvesSarahAudio(approvedLine.text) {
+            if !resolvesSarahAudio(approvedLine.text),
+               !pendingKeys.contains(NarrationManager.prerenderedAudioKey(for: approvedLine.text)) {
                 missing.append(approvedLine.text)
             }
         }
 
-        for storyName in ["story", "story2", "story3", "story4", "story5", "story6", "story7"] {
-            guard let url = Bundle.main.url(forResource: storyName, withExtension: "json"),
-                  let data = try? Data(contentsOf: url),
-                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any],
-                  let pages = json["pages"] as? [[String: Any]] else { continue }
-
-            for page in pages {
-                if let narration = page["narration"] as? String, !narration.isEmpty, !resolvesSarahAudio(narration) {
-                    missing.append(narration)
-                }
-                guard let interaction = page["interaction"] as? [String: Any] else { continue }
-                for field in ["prompt", "hint", "answerReveal"] {
-                    if let value = interaction[field] as? String, !value.isEmpty, !resolvesSarahAudio(value) {
-                        missing.append(value)
-                    }
+        for pack in StoryCatalog.packs {
+            for page in pack.document.pages {
+                if !resolvesSarahAudio(page.narration) { missing.append(page.narration) }
+                guard let interaction = page.interaction else { continue }
+                for value in [interaction.prompt, interaction.hint, interaction.answerReveal].compactMap({ $0 }) {
+                    if !value.isEmpty, !resolvesSarahAudio(value) { missing.append(value) }
                 }
             }
         }

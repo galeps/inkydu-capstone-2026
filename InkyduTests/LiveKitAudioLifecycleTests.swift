@@ -33,7 +33,7 @@ final class LiveKitAudioLifecycleTests: XCTestCase {
         var orderAtPrepareStart: [String] = []
         provider.onPrepare = { orderAtPrepareStart = hardware.callOrder }
         let coordinator = AudioConversationCoordinator(
-            narrationManager: NarrationManager(),
+            narrationManager: NarrationManager(playbackMode: .simulated),
             liveConversationProvider: provider,
             audioHardware: hardware
         )
@@ -46,7 +46,7 @@ final class LiveKitAudioLifecycleTests: XCTestCase {
     func testPlayAndRecordActiveBeforeMicEnable() async throws {
         let hardware = FakeAudioHardwareController()
         let coordinator = AudioConversationCoordinator(
-            narrationManager: NarrationManager(),
+            narrationManager: NarrationManager(playbackMode: .simulated),
             liveConversationProvider: FakeLiveConversationProvider(),
             audioHardware: hardware
         )
@@ -56,10 +56,10 @@ final class LiveKitAudioLifecycleTests: XCTestCase {
         XCTAssertNoThrow(try coordinator.assertReadyForMicrophoneUnmute())
     }
 
-    func testMicCannotEnableWhilePlaybackCategory() {
+    func testMicCannotEnableWhilePlaybackCategory() async {
         let hardware = FakeAudioHardwareController()
         let coordinator = AudioConversationCoordinator(
-            narrationManager: NarrationManager(),
+            narrationManager: NarrationManager(playbackMode: .simulated),
             liveConversationProvider: FakeLiveConversationProvider(),
             audioHardware: hardware
         )
@@ -72,7 +72,7 @@ final class LiveKitAudioLifecycleTests: XCTestCase {
     func testNarrationCannotReclaimSessionDuringConversation() async {
         let hardware = FakeAudioHardwareController()
         let fake = FakeLiveConversationProvider()
-        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: hardware)
+        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: hardware, narrationManager: NarrationManager(playbackMode: .simulated))
         viewModel.startBook(named: "story2")
         viewModel.debugJumpToPage(id: "2")
 
@@ -89,7 +89,7 @@ final class LiveKitAudioLifecycleTests: XCTestCase {
     func testAudioOnlySmokeTestLifecycle() async {
         let hardware = FakeAudioHardwareController()
         let coordinator = AudioConversationCoordinator(
-            narrationManager: NarrationManager(),
+            narrationManager: NarrationManager(playbackMode: .simulated),
             liveConversationProvider: FakeLiveConversationProvider(),
             audioHardware: hardware
         )
@@ -107,7 +107,7 @@ final class LiveKitAudioLifecycleTests: XCTestCase {
         let hardware = FakeAudioHardwareController()
         let provider = FakeLiveConversationProvider()
         let coordinator = AudioConversationCoordinator(
-            narrationManager: NarrationManager(),
+            narrationManager: NarrationManager(playbackMode: .simulated),
             liveConversationProvider: provider,
             audioHardware: hardware
         )
@@ -124,7 +124,7 @@ final class LiveKitAudioLifecycleTests: XCTestCase {
         let hardware = FakeAudioHardwareController()
         let provider = FakeLiveConversationProvider()
         let coordinator = AudioConversationCoordinator(
-            narrationManager: NarrationManager(),
+            narrationManager: NarrationManager(playbackMode: .simulated),
             liveConversationProvider: provider,
             audioHardware: hardware
         )
@@ -142,7 +142,7 @@ final class LiveKitAudioLifecycleTests: XCTestCase {
         let hardware = FakeAudioHardwareController()
         let fake = FakeLiveConversationProvider()
         fake.shouldThrowOnBeginChildTurn = true
-        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: hardware)
+        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: hardware, narrationManager: NarrationManager(playbackMode: .simulated))
         viewModel.startBook(named: "story2")
         viewModel.debugJumpToPage(id: "2")
 
@@ -156,7 +156,7 @@ final class LiveKitAudioLifecycleTests: XCTestCase {
         let hardware = FakeAudioHardwareController()
         let fake = FakeLiveConversationProvider()
         fake.shouldThrowOnBeginChildTurn = true
-        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: hardware)
+        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: hardware, narrationManager: NarrationManager(playbackMode: .simulated))
         viewModel.startBook(named: "story2")
         viewModel.debugJumpToPage(id: "2")
 
@@ -170,7 +170,7 @@ final class LiveKitAudioLifecycleTests: XCTestCase {
         let hardware = FakeAudioHardwareController()
         let provider = FakeLiveConversationProvider()
         let coordinator = AudioConversationCoordinator(
-            narrationManager: NarrationManager(),
+            narrationManager: NarrationManager(playbackMode: .simulated),
             liveConversationProvider: provider,
             audioHardware: hardware
         )
@@ -191,7 +191,7 @@ final class LiveKitAudioLifecycleTests: XCTestCase {
         let hardware = FakeAudioHardwareController()
         let fake = FakeLiveConversationProvider()
         fake.prepareDelayNanoseconds = 400_000_000
-        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: hardware)
+        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: hardware, narrationManager: NarrationManager(playbackMode: .simulated))
         viewModel.startBook(named: "story2")
         viewModel.debugJumpToPage(id: "2")
 
@@ -214,7 +214,7 @@ final class LiveKitAudioLifecycleTests: XCTestCase {
     func testRouteChangeDoesNotCorruptOwner() async throws {
         let hardware = FakeAudioHardwareController()
         let coordinator = AudioConversationCoordinator(
-            narrationManager: NarrationManager(),
+            narrationManager: NarrationManager(playbackMode: .simulated),
             liveConversationProvider: FakeLiveConversationProvider(),
             audioHardware: hardware
         )
@@ -230,7 +230,7 @@ final class LiveKitAudioLifecycleTests: XCTestCase {
     // Not one of the 12 named lifecycle tests, but directly verifies the FourCC
     // decoder used throughout the debug overlay against the exact physically
     // observed code, plus the non-printable and zero cases.
-    func testFourCCDecodesKnownPhysicalFailureCode() {
+    func testFourCCDecodesKnownPhysicalFailureCode() async {
         XCTAssertEqual(AudioSessionDiagnostics.fourCC(561145187), "!rec")
         XCTAssertEqual(AudioSessionDiagnostics.fourCC(-3001), "")
         XCTAssertEqual(AudioSessionDiagnostics.fourCC(0), "")

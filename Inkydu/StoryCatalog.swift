@@ -1,9 +1,7 @@
 import Foundation
+import InkyduEngine
+import UIKit
 
-/// One entry in the library shelf. `isAvailable` gates whether the shelf slot is a real,
-/// tappable book or still renders as a placeholder — this lets a story's data/engineering
-/// wiring exist and be tested before its final art is approved and added, without ever
-/// showing a child a book with a missing cover image.
 struct StoryCatalogEntry: Identifiable, Equatable {
     let id: String
     let title: String
@@ -13,61 +11,68 @@ struct StoryCatalogEntry: Identifiable, Equatable {
 }
 
 enum StoryCatalog {
-    /// Ordered library shelf. `LibraryShelf` renders one row per entry (real, tappable
-    /// cover if `isAvailable`, an inert placeholder otherwise), then fills any remaining
-    /// rows with placeholders. Adding a new story pack (docs/ROADMAP.md P4) means adding
-    /// an entry here once its story JSON, cover art, and pages are ready.
-    static let entries: [StoryCatalogEntry] = [
-        StoryCatalogEntry(
-            id: "story",
-            title: "Bunnyfield VS McFluff",
-            storyFileName: "story",
-            coverImageName: "page1",
-            isAvailable: true
-        ),
-        StoryCatalogEntry(
-            id: "story2",
-            title: "Goldilocks and the Three Bears",
-            storyFileName: "story2",
-            coverImageName: "story2_page1",
-            isAvailable: true
-        ),
-        StoryCatalogEntry(
-            id: "story3",
-            title: "Little Red Riding Hood",
-            storyFileName: "story3",
-            coverImageName: "story3_page1",
-            // Text/interactions are ready; art hasn't been generated yet — never ship a
-            // tappable shelf slot with a missing image.
-            isAvailable: false
-        ),
-        StoryCatalogEntry(
-            id: "story4",
-            title: "The Three Little Pigs",
-            storyFileName: "story4",
-            coverImageName: "story4_page1",
-            isAvailable: false
-        ),
-        StoryCatalogEntry(
-            id: "story5",
-            title: "The Tortoise and the Hare",
-            storyFileName: "story5",
-            coverImageName: "story5_page1",
-            isAvailable: false
-        ),
-        StoryCatalogEntry(
-            id: "story6",
-            title: "The Three Billy Goats Gruff",
-            storyFileName: "story6",
-            coverImageName: "story6_page1",
-            isAvailable: false
-        ),
-        StoryCatalogEntry(
-            id: "story7",
-            title: "It's Mountain Music to My Ears",
-            storyFileName: "story7",
-            coverImageName: "story7_page1",
-            isAvailable: true
+    /// Folder resources are copied recursively. New packs require content and assets,
+    /// never a new Swift switch branch or catalog entry.
+    static let packs: [StoryPack] = loadPacks()
+    static let entries: [StoryCatalogEntry] = packs.map { pack in
+        let manifest = pack.manifest
+        return StoryCatalogEntry(
+            id: manifest.id, title: manifest.title, storyFileName: manifest.id,
+            coverImageName: manifest.coverImageName,
+            isAvailable: manifest.isAvailable && StoryArtwork.image(named: manifest.coverImageName) != nil
+                && pack.document.pages.allSatisfy { StoryArtwork.image(named: $0.imageName ?? "") != nil }
         )
-    ]
+    }
+
+    static func loadPacks(bundle: Bundle = .main) -> [StoryPack] {
+        guard let root = bundle.url(forResource: "StoryPacks", withExtension: nil),
+              let folders = try? FileManager.default.contentsOfDirectory(at: root, includingPropertiesForKeys: nil) else { return [] }
+        var seen: Set<String> = []
+        return folders.sorted { $0.lastPathComponent < $1.lastPathComponent }.compactMap { folder -> StoryPack? in
+            guard let data = try? Data(contentsOf: folder.appendingPathComponent("manifest.json")),
+                  let manifest = try? JSONDecoder().decode(StoryPackManifest.self, from: data),
+                  StoryPack.isSafeRelativePath(manifest.contentFile) else { return nil }
+            let contentURL = folder.appendingPathComponent(manifest.contentFile)
+            guard let content = try? Data(contentsOf: contentURL),
+                  let pack = try? StoryPack(manifestData: data, contentData: content),
+                  seen.insert(pack.manifest.id).inserted else { return nil }
+            return pack
+        }.sorted {
+            ($0.manifest.sortOrder, $0.manifest.id) < ($1.manifest.sortOrder, $1.manifest.id)
+        }
+    }
+}
+
+/// Asset-catalog names continue to work; a new content-only pack can also ship
+/// images at bundle-relative paths such as StoryPacks/my-book/page1.jpg.
+enum StoryArtwork {
+    static func image(named name: String, bundle: Bundle = .main) -> UIImage? {
+        if let image = UIImage(named: name, in: bundle, compatibleWith: nil) { return image }
+        guard StoryPack.isSafeRelativePath(name),
+              let url = bundle.url(forResource: name, withExtension: nil) else { return nil }
+        return UIImage(contentsOfFile: url.path)
+    }
+
+    private static let backdropCache = NSCache<NSString, UIImage>()
+
+    /// A tiny downsampled copy of an illustration for the blurred full-screen backdrop
+    /// behind the aspect-fit story page. Kept small on purpose: upscaling it is already
+    /// soft, so the view's blur stays cheap, and it costs kilobytes rather than a second
+    /// full-size bitmap on memory-constrained baseline devices.
+    static func backdrop(named name: String, bundle: Bundle = .main) -> UIImage? {
+        let key = name as NSString
+        if let cached = backdropCache.object(forKey: key) { return cached }
+        guard let image = image(named: name, bundle: bundle),
+              image.size.width > 0, image.size.height > 0 else { return nil }
+        let width: CGFloat = 96
+        let size = CGSize(width: width, height: (width * image.size.height / image.size.width).rounded(.up))
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        format.opaque = true
+        let small = UIGraphicsImageRenderer(size: size, format: format).image { _ in
+            image.draw(in: CGRect(origin: .zero, size: size))
+        }
+        backdropCache.setObject(small, forKey: key)
+        return small
+    }
 }

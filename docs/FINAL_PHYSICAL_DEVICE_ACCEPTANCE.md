@@ -1,4 +1,28 @@
-# Final Physical Device Acceptance — `fix/final-ux-stabilization`
+# Final Physical Device Acceptance
+
+## Track 2 baseline record — November 23, 2026
+
+Status: **not run**. The owner has no baseline hardware/account setup available yet.
+A paired iPhone 15 Pro Max was detected; it is not baseline acceptance evidence.
+Do not enter child audio, transcripts, names, setup codes, or credentials in results.
+Use an adult tester with synthetic answers. Record build commit, OS, device model,
+tester, date, pass/fail, and sanitized observations. No merge or upload is performed
+by this checklist.
+
+| Required check | iPhone 11 | iPad 7th generation |
+|---|---|---|
+| Existing Tests 1–16 below and `VERIFY_REC_AUDIO_FIX.md` audio handoff | Not run | Not run |
+| Every enabled book, repeat/back/forward, 30-minute mixed session without termination | Not run | Not run |
+| Instruments Allocations/VM Tracker: record peak resident memory and whether memory recovers after returning to the library; check for jetsam | Not run | Not run |
+| Wired/headphone/Bluetooth route changes, interruption, background/foreground, offline recovery | Not run | Not run |
+| VoiceOver: launch, library full titles, classroom fields/Done, ready dialog, caption, all playback controls, Ask/cancel, choices, hunt target, continue mascot, end actions | Not run | Not run |
+| Largest accessibility text: scroll caption/choices/dialogs; full book names; all controls reachable without overlap in both landscape directions | Not run | Not run |
+| Reduce Motion before launch and toggled during a story: no pulse/fade/sparkle motion; hint remains visible | Not run | Not run |
+
+Store screenshots and simulator tests provide layout evidence only. A privacy/account
+review must resolve the live provider's actual processing before any child test.
+
+## Existing interaction acceptance cases
 
 This branch fixes bugs that were only ever caught by testing on a real iPad, not by
 `swift test`, a simulator build, or CI. Nothing here substitutes for actually running it

@@ -8,6 +8,19 @@
 import Foundation
 import InkyduEngine
 
+enum InkyduGuideContext: CaseIterable {
+    case launch, library, connection, end
+
+    var templateKey: TemplateKey {
+        switch self {
+        case .launch: return TemplateKey(move: .readingMove, context: .slot(.launchGuide))
+        case .library: return TemplateKey(move: .readingMove, context: .slot(.libraryPrompt))
+        case .connection: return TemplateKey(move: .clarifyMove, context: .slot(.connectionGuide))
+        case .end: return TemplateKey(move: .sessionEnd, context: .slot(.endGuide))
+        }
+    }
+}
+
 struct TeacherResponses {
     private static let engine = InkyduEngine()
 

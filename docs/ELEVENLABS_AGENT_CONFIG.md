@@ -1,3 +1,7 @@
+> Historical design/snapshot: see [current release readiness](RELEASE_READINESS.md) and
+> [story-pack format](STORY_PACK_FORMAT.md). Live agent answers described below have
+> been replaced by locally selected approved templates; remote audio output is disabled.
+
 # ElevenLabs Agent Configuration — Inkydu Story Companion
 
 Verified live against the account tied to `ELEVENLABS_API_KEY` on 2026-08-08. Every

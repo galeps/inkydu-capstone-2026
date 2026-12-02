@@ -8,5 +8,19 @@ import InkyduEngine
 // internal TemplateLineID scheme.
 let texts = TemplateLibrary.standard.allLines.map(\.text).sorted()
 
-let data = try JSONEncoder().encode(texts)
+struct VariantAudit: Encodable {
+    let key: TemplateKey
+    let count: Int
+}
+let encoder = JSONEncoder()
+encoder.outputFormatting = [.sortedKeys]
+let data: Data
+if CommandLine.arguments.contains("--audit") {
+    let groups = Dictionary(grouping: TemplateLibrary.standard.allLines, by: { $0.id.key })
+    let audit = groups.map { VariantAudit(key: $0.key, count: $0.value.count) }
+        .sorted { String(describing: $0.key) < String(describing: $1.key) }
+    data = try encoder.encode(audit)
+} else {
+    data = try encoder.encode(texts)
+}
 FileHandle.standardOutput.write(data)

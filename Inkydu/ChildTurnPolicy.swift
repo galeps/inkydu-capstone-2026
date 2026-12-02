@@ -6,7 +6,7 @@ import Foundation
 /// has "finished talking." End-of-speech detection is ElevenLabs' own turn-taking/VAD;
 /// a transcript arriving is what actually ends a turn early. A ceiling firing with zero
 /// transcript is the one legitimate "genuine silence" signal.
-struct ChildTurnPolicy: Equatable {
+nonisolated struct ChildTurnPolicy: Equatable, Sendable {
     /// How long to wait, after the child has genuinely been invited to speak and the
     /// Agent has confirmed it's ready, before treating total silence as real "no
     /// speech" — not a per-word or thinking-pause timeout. A preschooler often pauses

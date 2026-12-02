@@ -8,7 +8,7 @@ import XCTest
 final class NoSpeechHandlingTests: XCTestCase {
     func testStaleTimeoutCannotAffectNewInteraction() async {
         let fake = FakeLiveConversationProvider()
-        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController())
+        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController(), narrationManager: NarrationManager(playbackMode: .simulated))
         viewModel.startBook(named: "story2")
         viewModel.debugJumpToPage(id: "2")
         let page = viewModel.currentPage!
@@ -30,7 +30,7 @@ final class NoSpeechHandlingTests: XCTestCase {
 
     func testNoSpeechCannotFireDuringNarration() async {
         let fake = FakeLiveConversationProvider()
-        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController())
+        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController(), narrationManager: NarrationManager(playbackMode: .simulated))
         viewModel.startBook(named: "story2")
         viewModel.debugJumpToPage(id: "2")
 
@@ -45,7 +45,7 @@ final class NoSpeechHandlingTests: XCTestCase {
         let fake = FakeLiveConversationProvider()
         fake.autoFiresAgentReady = false
         let patientPolicy = ChildTurnPolicy(initialSpeechWaitSafetyCeiling: 5.0, agentReadySafetyCeiling: 5.0)
-        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: patientPolicy, audioHardware: FakeAudioHardwareController())
+        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: patientPolicy, audioHardware: FakeAudioHardwareController(), narrationManager: NarrationManager(playbackMode: .simulated))
         viewModel.startBook(named: "story2")
         viewModel.debugJumpToPage(id: "2")
         let page = viewModel.currentPage!
@@ -61,7 +61,7 @@ final class NoSpeechHandlingTests: XCTestCase {
 
     func testFirstSilenceRetriesOnce() async {
         let fake = FakeLiveConversationProvider()
-        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController())
+        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController(), narrationManager: NarrationManager(playbackMode: .simulated))
         viewModel.startBook(named: "story2")
         viewModel.debugJumpToPage(id: "2")
         let page = viewModel.currentPage!
@@ -76,7 +76,7 @@ final class NoSpeechHandlingTests: XCTestCase {
 
     func testSecondSilenceShowsChoices() async {
         let fake = FakeLiveConversationProvider()
-        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController())
+        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController(), narrationManager: NarrationManager(playbackMode: .simulated))
         viewModel.startBook(named: "story2")
         viewModel.debugJumpToPage(id: "2")
         let page = viewModel.currentPage!
@@ -92,7 +92,7 @@ final class NoSpeechHandlingTests: XCTestCase {
         // action — fallback choices when the interaction has any.
         let fake = FakeLiveConversationProvider()
         fake.shouldThrowOnPrepare = true
-        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController())
+        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController(), narrationManager: NarrationManager(playbackMode: .simulated))
         viewModel.startBook(named: "story2")
         viewModel.debugJumpToPage(id: "2")
         let page = viewModel.currentPage!

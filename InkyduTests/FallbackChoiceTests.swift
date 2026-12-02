@@ -8,7 +8,7 @@ final class FallbackChoiceTests: XCTestCase {
     // check (item #7).
     func testFallbackChoiceUsesLocalEvaluation() async {
         let fake = FakeLiveConversationProvider()
-        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController())
+        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController(), narrationManager: NarrationManager(playbackMode: .simulated))
         viewModel.startBook(named: "story2")
         viewModel.debugJumpToPage(id: "2")
 

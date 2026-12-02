@@ -1,0 +1,152 @@
+{
+  "capturedUTC": "2026-11-30T23:28:58.628969+00:00",
+  "commit": "6a2f8d2ad86646fcc217bd4a2b9f170615a2e6ab",
+  "sourceDirty": true,
+  "appVersion": "1.0",
+  "build": "1",
+  "accessibilityReview": false,
+  "method": "Actual Debug UI; preview hooks suppress narration/microphone/network. Landscape rotation only; no resizing/cropping/compositing.",
+  "captures": [
+    {
+      "file": "ipad-01-library.png",
+      "pixels": [
+        2064,
+        2752
+      ],
+      "story": null,
+      "page": null,
+      "huntHint": false,
+      "simulatorID": "BA14109B-E708-4066-9361-307BE31401A6",
+      "capturedUTC": "2026-11-24T03:51:19.446835+00:00",
+      "commit": "0ce7063aeeb32196f0856f377c70ffe8c514fe3a",
+      "sourceDirty": true
+    },
+    {
+      "file": "ipad-02-read-along.png",
+      "pixels": [
+        2752,
+        2064
+      ],
+      "story": "story2",
+      "page": "2",
+      "huntHint": false,
+      "simulatorID": "BA14109B-E708-4066-9361-307BE31401A6",
+      "capturedUTC": "2026-11-30T23:28:25.043070+00:00",
+      "commit": "6a2f8d2ad86646fcc217bd4a2b9f170615a2e6ab",
+      "sourceDirty": true
+    },
+    {
+      "file": "ipad-03-bunnyfield.png",
+      "pixels": [
+        2752,
+        2064
+      ],
+      "story": "story",
+      "page": "8",
+      "huntHint": false,
+      "simulatorID": "BA14109B-E708-4066-9361-307BE31401A6",
+      "capturedUTC": "2026-11-30T23:28:25.043070+00:00",
+      "commit": "6a2f8d2ad86646fcc217bd4a2b9f170615a2e6ab",
+      "sourceDirty": true
+    },
+    {
+      "file": "ipad-04-mountain-music.png",
+      "pixels": [
+        2752,
+        2064
+      ],
+      "story": "story7",
+      "page": "10",
+      "huntHint": false,
+      "simulatorID": "BA14109B-E708-4066-9361-307BE31401A6",
+      "capturedUTC": "2026-11-30T23:28:25.043070+00:00",
+      "commit": "6a2f8d2ad86646fcc217bd4a2b9f170615a2e6ab",
+      "sourceDirty": true
+    },
+    {
+      "file": "ipad-05-find-oinky.png",
+      "pixels": [
+        2752,
+        2064
+      ],
+      "story": "story",
+      "page": "8",
+      "huntHint": true,
+      "simulatorID": "BA14109B-E708-4066-9361-307BE31401A6",
+      "capturedUTC": "2026-11-30T23:28:25.043070+00:00",
+      "commit": "6a2f8d2ad86646fcc217bd4a2b9f170615a2e6ab",
+      "sourceDirty": true
+    },
+    {
+      "file": "iphone-01-library.png",
+      "pixels": [
+        1320,
+        2868
+      ],
+      "story": null,
+      "page": null,
+      "huntHint": false,
+      "simulatorID": "2996E9C1-0B1F-4329-8353-F0BC1E412B79",
+      "capturedUTC": "2026-11-24T03:51:19.446835+00:00",
+      "commit": "0ce7063aeeb32196f0856f377c70ffe8c514fe3a",
+      "sourceDirty": true
+    },
+    {
+      "file": "iphone-02-read-along.png",
+      "pixels": [
+        2868,
+        1320
+      ],
+      "story": "story2",
+      "page": "2",
+      "huntHint": false,
+      "simulatorID": "2996E9C1-0B1F-4329-8353-F0BC1E412B79",
+      "capturedUTC": "2026-11-30T23:28:58.628969+00:00",
+      "commit": "6a2f8d2ad86646fcc217bd4a2b9f170615a2e6ab",
+      "sourceDirty": true
+    },
+    {
+      "file": "iphone-03-bunnyfield.png",
+      "pixels": [
+        2868,
+        1320
+      ],
+      "story": "story",
+      "page": "8",
+      "huntHint": false,
+      "simulatorID": "2996E9C1-0B1F-4329-8353-F0BC1E412B79",
+      "capturedUTC": "2026-11-30T23:28:58.628969+00:00",
+      "commit": "6a2f8d2ad86646fcc217bd4a2b9f170615a2e6ab",
+      "sourceDirty": true
+    },
+    {
+      "file": "iphone-04-mountain-music.png",
+      "pixels": [
+        2868,
+        1320
+      ],
+      "story": "story7",
+      "page": "10",
+      "huntHint": false,
+      "simulatorID": "2996E9C1-0B1F-4329-8353-F0BC1E412B79",
+      "capturedUTC": "2026-11-30T23:28:58.628969+00:00",
+      "commit": "6a2f8d2ad86646fcc217bd4a2b9f170615a2e6ab",
+      "sourceDirty": true
+    },
+    {
+      "file": "iphone-05-find-oinky.png",
+      "pixels": [
+        2868,
+        1320
+      ],
+      "story": "story",
+      "page": "8",
+      "huntHint": true,
+      "simulatorID": "2996E9C1-0B1F-4329-8353-F0BC1E412B79",
+      "capturedUTC": "2026-11-30T23:28:58.628969+00:00",
+      "commit": "6a2f8d2ad86646fcc217bd4a2b9f170615a2e6ab",
+      "sourceDirty": true
+    }
+  ],
+  "simulatorSetup": "iPad Settings > Multitasking & Gestures > Full Screen Apps. Windowed Apps captures were rejected during visual review."
+}

@@ -89,6 +89,13 @@ struct ReadAlongTextView: View {
         return ranges[0]
     }
 
+    // VoiceOver reads a stable sentence, rather than separate highlighted word runs
+    // or the whole page each time focus reaches the current caption.
+    var visibleSentenceText: String {
+        guard let timings, !timings.isEmpty else { return text }
+        return timings[currentSentenceRange(timings: timings)].map(\.word).joined(separator: " ")
+    }
+
     var body: some View {
         Group {
             if let timings, !timings.isEmpty {
@@ -103,7 +110,8 @@ struct ReadAlongTextView: View {
         .multilineTextAlignment(.leading)
         .fixedSize(horizontal: false, vertical: true)
         .animation(reduceMotion ? nil : .easeInOut(duration: 0.15), value: activeWordIndex)
-        .accessibilityLabel(text)
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(visibleSentenceText)
     }
 
     private func assembledText(timings: [WordTiming], activeIndex: Int?) -> Text {

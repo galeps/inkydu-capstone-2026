@@ -53,8 +53,8 @@ raise it instead of shipping it.
    no progress bars, no transcript of the child's speech on screen, ever. Only three
    animations are allowed: a subtle idle pulse, a soft tappable pulse, and a gentle
    illustration highlight (the last of these highlights the story illustration itself, not
-   the mascot — it has no implementation yet, pending the Oinky Hunt hint ladder,
-   `docs/ROADMAP.md` P2). Why: the target user can't read, and any visible chrome breaks
+   the mascot — it is the Oinky Hunt hint highlight driven by `SceneFSM`'s hint ladder,
+   `docs/ROADMAP.md` P2, and under Reduce Motion it appears without a fade). Why: the target user can't read, and any visible chrome breaks
    the "teacher, not app" illusion that is the whole product thesis. An invisible long-press
    on a fixed screen corner also returns to the library — no visible affordance, icon, or
    label; a child cannot discover or trigger it by exploring the screen. This is the
@@ -66,8 +66,8 @@ raise it instead of shipping it.
    and over-correcting it broke the app.** `docs/Inkydu_Overview.md`'s "Visual Fallback
    Controls" and "UI Design Principle (MVP)" sections explicitly call for an arrow icon to
    move forward, and a subtle bottom microphone listening indicator — these were deleted
-   entirely in an earlier pass that read invariant 4 too literally, and without P2's FSM
-   yet built to reliably advance the story on its own, that left no way to progress when
+   entirely in an earlier pass that read invariant 4 too literally, and before P2's FSM
+   was built to advance the story on its own, that left no way to progress when
    speech recognition didn't fire. The corrected rule: forward/back arrows and a home/
    library icon are **always visible** (not "only appears when needed" as one doc phrased
    it — with recognition reliability still uneven, a control that only appears when the
@@ -85,11 +85,13 @@ raise it instead of shipping it.
    literal wording above, recorded here rather than silently reinterpreted: story
    illustrations are ~2.5:1 landscape spreads, and cropping them to fill a frame (rather
    than showing the whole spread) cuts away a large fraction of each spread's width. The
-   planned Oinky Hunt hint mechanic (`docs/ROADMAP.md` P2) hides its subject anywhere in a
+   Oinky Hunt hint mechanic (`docs/ROADMAP.md` P2) hides its subject anywhere in a
    spread, including near either edge — cropped-to-fill would put it off-screen entirely on
    some devices. The illustration must therefore render aspect-fit (whole spread visible),
-   against a soft storybook-toned background filling any letterbox space, not stark
-   white/black and not cropped. The story screen also runs in landscape (not portrait) so
+   not cropped. Any remaining letterbox space is filled edge to edge by a static, blurred,
+   slightly dimmed copy of the same illustration (ZIP feature adopted November 30, 2026),
+   so the screen reads as full-screen with no plain bars; a soft storybook-toned color is
+   only the fallback for a page with no art. The story screen also runs in landscape (not portrait) so
    the aspect-fit spread is as large as possible. This reading applies uniformly across
    phone and tablet — per `docs/Inkydu_Overview.md`, the layout must be identical on both,
    scaling proportionally, never redesigned per device class.
@@ -156,10 +158,17 @@ values. The 22-item move list in `docs/Inkydu_Safety_Reference_for_head_Start.md
 onto these 9 IDs as *content* (phrasing variants within a move), not as additional IDs.
 (Decision, `docs/DECISIONS.md` #2.)
 
-Mascot/UI art (`inkyduMascot`, `inkyduMouthOpen`, `inkyduMouthClosed`, `AppIcon`, and
-`docs/inkydu_character_reference.jpg`) is all placeholder pending official vector art —
-see `docs/ASSET_REQUIREMENTS.md` for what's needed and why the eventual swap should be
-mechanical.
+Owner scope clarification — November 14, 2026: the existing blue penguin IS Inkydu,
+the selected mascot and helper/guide throughout the app. Retain the existing mascot,
+mouth frames, launch art, and icon; do not generate replacements. Four unfinished
+stories remain hidden and new storyboards are deferred. Oinky is a separate pig in
+Bunnyfield, not the app guide; do not add him to unrelated pages or books. Existing
+verified hunts remain available. Historical
+artwork requests in the roadmap are superseded by this owner decision.
+
+Owner sharing update — November 18, 2026: publish the completed work on a feature
+branch for team review. This supersedes the earlier local-only preference. Keep
+`main` unchanged; use a draft PR and do not merge without a separate request.
 
 ## Linux development workflow
 

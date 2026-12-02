@@ -29,7 +29,7 @@ final class AudioSessionHandoffTests: XCTestCase {
     func testAudioOwnerSwitchesBeforeMicUnmute() async throws {
         let provider = FakeLiveConversationProvider()
         let coordinator = AudioConversationCoordinator(
-            narrationManager: NarrationManager(),
+            narrationManager: NarrationManager(playbackMode: .simulated),
             liveConversationProvider: provider,
             audioHardware: FakeAudioHardwareController()
         )
@@ -48,10 +48,11 @@ final class AudioSessionHandoffTests: XCTestCase {
     // starts.
     func testNarrationDoesNotReassertPlaybackDuringElevenLabs() async {
         let fake = FakeLiveConversationProvider()
-        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController())
+        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController(), narrationManager: NarrationManager(playbackMode: .simulated))
         viewModel.startBook(named: "story2")
         viewModel.debugJumpToPage(id: "2")
 
+        viewModel.narrationManager.speak(viewModel.currentPage!.narration)
         viewModel.tapAskInkydu()
         await waitUntil(timeout: 2.0) { viewModel.askInkyduState == .listening }
         XCTAssertEqual(viewModel.askInkyduState, .listening)
@@ -65,7 +66,7 @@ final class AudioSessionHandoffTests: XCTestCase {
         // End the turn cleanly so this test doesn't leave the Agent-speaking mouth
         // toggle loop running past the test's own lifetime (a real cause of CI hangs
         // in this suite previously).
-        fake.simulateAgentState(.listening)
+        viewModel.endAskInkyduConversation()
         await waitUntil(timeout: 2.0) { viewModel.askInkyduState == .idle }
     }
 
@@ -76,7 +77,7 @@ final class AudioSessionHandoffTests: XCTestCase {
     func testMicUnmuteWaitsForActiveConversation() async {
         let fake = FakeLiveConversationProvider()
         fake.prepareDelayNanoseconds = 300_000_000
-        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController())
+        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController(), narrationManager: NarrationManager(playbackMode: .simulated))
         viewModel.startBook(named: "story2")
         viewModel.debugJumpToPage(id: "2")
 
@@ -94,7 +95,7 @@ final class AudioSessionHandoffTests: XCTestCase {
     func testFailedMicUnmuteEndsConversation() async {
         let fake = FakeLiveConversationProvider()
         fake.shouldThrowOnBeginChildTurn = true
-        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController())
+        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController(), narrationManager: NarrationManager(playbackMode: .simulated))
         viewModel.startBook(named: "story2")
         viewModel.debugJumpToPage(id: "2")
 
@@ -109,7 +110,7 @@ final class AudioSessionHandoffTests: XCTestCase {
     func testFailedMicUnmuteRestoresLocalPlayback() async {
         let fake = FakeLiveConversationProvider()
         fake.shouldThrowOnBeginChildTurn = true
-        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController())
+        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController(), narrationManager: NarrationManager(playbackMode: .simulated))
         viewModel.startBook(named: "story2")
         viewModel.debugJumpToPage(id: "2")
 
@@ -124,7 +125,7 @@ final class AudioSessionHandoffTests: XCTestCase {
     func testFailedMicUnmuteResetsAgentState() async {
         let fake = FakeLiveConversationProvider()
         fake.shouldThrowOnBeginChildTurn = true
-        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController())
+        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController(), narrationManager: NarrationManager(playbackMode: .simulated))
         viewModel.startBook(named: "story2")
         viewModel.debugJumpToPage(id: "2")
 
@@ -143,7 +144,7 @@ final class AudioSessionHandoffTests: XCTestCase {
     func testStaleAgentStateCannotUpdateNewSession() async {
         let fake = FakeLiveConversationProvider()
         fake.prepareDelayNanoseconds = 400_000_000
-        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController())
+        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController(), narrationManager: NarrationManager(playbackMode: .simulated))
         viewModel.startBook(named: "story2")
         viewModel.debugJumpToPage(id: "2")
 
@@ -172,17 +173,16 @@ final class AudioSessionHandoffTests: XCTestCase {
     // the way back to local narration, not just settle askInkyduState to .idle.
     func testSuccessfulConversationRestoresNarrationAudio() async {
         let fake = FakeLiveConversationProvider()
-        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController())
+        let viewModel = StoryExperienceViewModel(liveConversationProvider: fake, childTurnPolicy: .forTesting, audioHardware: FakeAudioHardwareController(), narrationManager: NarrationManager(playbackMode: .simulated))
         viewModel.startBook(named: "story2")
         viewModel.debugJumpToPage(id: "2")
 
+        viewModel.narrationManager.speak(viewModel.currentPage!.narration)
         viewModel.tapAskInkydu()
         await waitUntil(timeout: 2.0) { viewModel.askInkyduState == .listening }
         XCTAssertTrue(viewModel.narrationManager.isPaused)
 
-        fake.simulateAgentState(.speaking)
-        try? await Task.sleep(nanoseconds: 100_000_000)
-        fake.simulateAgentState(.listening)
+        fake.simulateUserTranscript("what is porridge")
 
         await waitUntil(timeout: 2.0) { viewModel.askInkyduState == .idle }
         XCTAssertEqual(viewModel.conversationCoordinator.mode, .localPlayback)
